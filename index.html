@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&D 5.5e Campaign & Character Table</title>
+  <style>
+    :root {
+      --bg-dark: #14171f;
+      --bg-panel: #1d222e;
+      --bg-card: #252b3b;
+      --bg-input: #171b24;
+      --border: #384156;
+      --gold: #d4af37;
+      --gold-soft: #f0d78c;
+      --text: #eef1f7;
+      --text-muted: #9aa5be;
+      --accent: #3b82f6;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --parchment: #f4ebd0;
+      --parchment-dark: #e6d5a9;
+      --ink: #2c1e12;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-width: 1120px;
+      line-height: 1.4;
+    }
+
+    /* TOP HEADER & GROUP TABS */
+    header {
+      background: linear-gradient(180deg, #0f1218 0%, #1a1f2b 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 10px 20px 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--gold-soft);
+      letter-spacing: 0.5px;
+    }
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid var(--success);
+      color: #86efac;
+      font-weight: 600;
+    }
+    .status-pill.local {
+      background: rgba(217, 119, 6, 0.2);
+      border-color: var(--warning);
+      color: #fcd34d;
+    }
+
+    /* GROUP NAVIGATION */
+    .group-bar {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .group-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      padding: 8px 16px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-muted);
+      transition: 0.15s;
+    }
+    .group-tab:hover { color: var(--text); background: var(--bg-card); }
+    .group-tab.active {
+      background: var(--bg-card);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 -2px 10px rgba(212, 175, 55, 0.15);
+    }
+    .rename-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .rename-btn:hover { color: var(--gold); background: rgba(255,255,255,0.08); }
+
+    /* SUB-TABS */
+    .subtab-bar {
+      background: var(--bg-card);
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .subtab {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .subtab:hover { color: var(--text); }
+    .subtab.active {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+    }
+
+    main {
+      padding: 18px 20px 40px 20px;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    /* COMMON UI CONTROLS */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold-soft);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    input, select, textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    button.btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    button.btn:hover { border-color: var(--gold); color: var(--gold-soft); }
+    button.btn-gold {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+    }
+    button.btn-gold:hover { background: var(--gold-soft); color: #111; }
+    button.btn-danger { border-color: #7f1d1d; color: #fca5a5; }
+    button.btn-danger:hover { background: #7f1d1d; color: #fff; }
+
+    /* CHARACTER TAB: 3-COLUMN LAYOUT */
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .readonly-banner {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px dashed var(--gold);
+      color: var(--gold-soft);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .char-header-box {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .stat-val { font-size: 17px; font-weight: 700; color: #fff; }
+
+    /* ABILITY + SKILLS ROWS */
+    .ability-block {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .ability-score-box {
+      background: var(--bg-input);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      text-align: center;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ab-name { font-size: 11px; font-weight: 700; color: var(--gold-soft); text-transform: uppercase; }
+    .ab-mod { font-size: 24px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .ab-raw { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .skill-list { display: flex; flex-direction: column; gap: 3px; justify-content: center; }
+    .skill-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .skill-row.save-row {
+      background: rgba(212, 175, 55, 0.12);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .skill-bonus { font-weight: 700; color: var(--gold-soft); font-family: monospace; font-size: 13px; }
+
+    /* MIDDLE COLUMN COMBAT & SPELLS */
+    .combat-vitals {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .vital-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .vital-big { font-size: 22px; font-weight: 800; color: var(--gold-soft); }
+    .hp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .hp-controls input { width: 52px; text-align: center; font-weight: 700; }
+
+    .weapon-card {
+      background: var(--bg-card);
+      border-left: 3px solid var(--gold);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    /* SPELLS & TOOLTIPS */
+    .spell-level-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .spell-level-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+    }
+    .slot-boxes { display: flex; gap: 5px; align-items: center; }
+    .slot-pip {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid var(--gold);
+      border-radius: 3px;
+      cursor: pointer;
+      background: var(--gold);
+    }
+    .slot-pip.used { background: transparent; opacity: 0.45; }
+    .spell-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 5px;
+      margin: 2px;
+      font-size: 12.5px;
+      cursor: help;
+    }
+    .spell-chip:hover { border-color: var(--gold); }
+
+    /* FLOATING HOVER TOOLTIP */
+    #hover-tooltip {
+      position: fixed;
+      display: none;
+      max-width: 340px;
+      background: #0e1118;
+      border: 1.5px solid var(--gold);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.75);
+      z-index: 9999;
+      pointer-events: none;
+      font-size: 12.5px;
+    }
+    #hover-tooltip h4 { color: var(--gold-soft); margin-bottom: 4px; font-size: 14px; }
+    #hover-tooltip .tt-meta { color: var(--text-muted); font-size: 11px; margin-bottom: 6px; }
+
+    /* RIGHT COLUMN: PORTRAIT + PAPERDOLL */
+    .portrait-mini-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .portrait-mini {
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+      background: var(--bg-card);
+    }
+    .paperdoll-stage {
+      position: relative;
+      background: radial-gradient(circle at center, #2b3245 0%, #171b24 75%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .doll-col { display: flex; flex-direction: column; gap: 7px; }
+    .doll-silhouette {
+      text-align: center;
+      opacity: 0.45;
+    }
+    .equip-slot {
+      background: rgba(20, 23, 31, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px;
+      cursor: help;
+    }
+    .equip-slot:hover { border-color: var(--gold); }
+    .equip-slot-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .equip-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid var(--gold);
+      object-fit: cover;
+      background: #10131a;
+      flex-shrink: 0;
+    }
+    .equip-slot-name { font-size: 10px; text-transform: uppercase; color: var(--gold-soft); font-weight: 700; }
+    .equip-slot select { width: 100%; font-size: 11.5px; padding: 3px 5px; }
+
+    /* BIOGRAPHY, INVENTORY, LEVEL-UP, SIDE-PICK */
+    .two-col { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+    .bio-portrait-full {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      background: var(--bg-card);
+      margin-bottom: 10px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th, table.data-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+    }
+    table.data-table th { color: var(--gold-soft); background: var(--bg-card); }
+
+    /* OLD TRAVEL JOURNAL STYLING */
+    .journal-book {
+      background: linear-gradient(135deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+      color: var(--ink);
+      border: 6px solid #5c3a21;
+      border-radius: 12px;
+      padding: 24px 30px;
+      box-shadow: inset 0 0 40px rgba(92, 58, 33, 0.35), 0 12px 30px rgba(0,0,0,0.6);
+      font-family: Georgia, 'Palatino Linotype', serif;
+    }
+    .journal-book h2 {
+      font-size: 26px;
+      border-bottom: 2px solid #8b5a2b;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      color: #3b2313;
+    }
+    .journal-form {
+      background: rgba(255, 250, 235, 0.65);
+      border: 1px solid #b89668;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .journal-form input, .journal-form select, .journal-form textarea {
+      background: #fffdf7;
+      color: var(--ink);
+      border: 1px solid #9c7a4c;
+    }
+    .quest-entry {
+      border-bottom: 1px dashed #8b5a2b;
+      padding: 12px 0;
+    }
+    .quest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .quest-title { font-size: 19px; font-weight: 700; }
+    .badge-status {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: sans-serif;
+    }
+    .st-progress { background: #fef3c7; color: #92400e; border: 1px solid #d97706; }
+    .st-completed { background: #dcfce7; color: #166534; border: 1px solid #16a34a; }
+    .st-failed { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+
+    /* MAP & DRAGGABLE RED PINS */
+    .map-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .map-viewport {
+      width: 100%;
+      height: 640px;
+      overflow: auto;
+      background: #0d1017;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      position: relative;
+    }
+    .map-canvas {
+      position: relative;
+      display: inline-block;
+      transform-origin: top left;
+      user-select: none;
+    }
+    .map-canvas img {
+      display: block;
+      max-width: none;
+    }
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      cursor: grab;
+      z-index: 20;
+      text-align: center;
+    }
+    .map-pin:active { cursor: grabbing; }
+    .pin-head {
+      width: 22px;
+      height: 22px;
+      background: #ef4444;
+      border: 2.5px solid #fff;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      margin: 0 auto;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.8);
+    }
+    .pin-label {
+      background: rgba(15, 18, 24, 0.9);
+      color: #fff;
+      border: 1px solid #ef4444;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    /* RULES LAYOUT */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="hover-tooltip"></div>
+
+<header>
+  <div class="top-bar">
+    <div class="brand">
+      <span>⚔️ D&amp;D 5.5e (2024) Campaign &amp; Party Table</span>
+    </div>
+    <div class="sync-status">
+      <span id="sync-badge" class="status-pill local">Local Auto-Save (Paste Firebase Config for Live Sync)</span>
+      <button class="btn" onclick="exportBackup()">Export JSON Backup</button>
+      <label class="btn" style="cursor:pointer;">
+        Import Backup <input type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </label>
+    </div>
+  </div>
+  <div class="group-bar" id="group-bar"></div>
+</header>
+
+<div class="subtab-bar" id="subtab-bar"></div>
+<main id="app-main"></main>
+
+<!-- Firebase Realtime Database SDK (Compat for single-file simplicity) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDjKJZFBUiciWfHp_eJQeBSoIQchAyaIM0",
+  authDomain: "dnd-55e-table.firebaseapp.com",
+  databaseURL: "https://dnd-55e-table-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "dnd-55e-table",
+  storageBucket: "dnd-55e-table.firebasestorage.app",
+  messagingSenderId: "931998179603",
+  appId: "1:931998179603:web:13b091235c9fb885e4bae6"
+};
+
+
+const SKILLS_BY_ABILITY = [
+  { key: 'str', name: 'Strength', skills: ['Athletics'] },
+  { key: 'dex', name: 'Dexterity', skills: ['Acrobatics', 'Sleight of Hand', 'Stealth'] },
+  { key: 'con', name: 'Constitution', skills: [] },
+  { key: 'int', name: 'Intelligence', skills: ['Arcana', 'History', 'Investigation', 'Nature', 'Religion'] },
+  { key: 'wis', name: 'Wisdom', skills: ['Animal Handling', 'Insight', 'Medicine', 'Perception', 'Survival'] },
+  { key: 'cha', name: 'Charisma', skills: ['Deception', 'Intimidation', 'Performance', 'Persuasion'] }
+];
+
+const EQUIP_SLOTS = [
+  { id: 'head', label: 'Head', side: 'left' },
+  { id: 'neck', label: 'Neck', side: 'left' },
+  { id: 'cloak', label: 'Cloak', side: 'left' },
+  { id: 'armor', label: 'Armor', side: 'left' },
+  { id: 'bracers', label: 'Bracers', side: 'left' },
+  { id: 'gloves', label: 'Gloves', side: 'left' },
+  { id: 'belt', label: 'Belt', side: 'left' },
+  { id: 'boots', label: 'Boots', side: 'left' },
+  { id: 'leftHand', label: 'Left Hand', side: 'right' },
+  { id: 'rightHand', label: 'Right Hand', side: 'right' },
+  { id: 'ring1', label: 'Ring 1', side: 'right' },
+  { id: 'ring2', label: 'Ring 2', side: 'right' },
+  { id: 'ring3', label: 'Ring 3', side: 'right' },
+  { id: 'belt1', label: 'On Belt 1', side: 'right' },
+  { id: 'belt2', label: 'On Belt 2', side: 'right' },
+  { id: 'back', label: 'On the Back', side: 'right' },
+  { id: 'misc1', label: 'Misc Slot 1', side: 'right' },
+  { id: 'misc2', label: 'Misc Slot 2', side: 'right' }
+];
+
+const DND55_SPELLS = [
+  { name: 'Eldritch Blast', level: 0, meta: 'Cantrip • Evocation • 1 Action • 120 ft', desc: 'A beam of crackling energy streaks toward a creature within range. Make a ranged spell attack; on a hit, the target takes 1d10 Force damage. Creates multiple beams at higher levels (2 at 5th, 3 at 11th, 4 at 17th).' },
+  { name: 'Mage Hand', level: 0, meta: 'Cantrip • Conjuration • 1 Action • 30 ft', desc: 'A spectral, floating hand appears at a point you choose within range for 1 minute. It can manipulate objects, open unlocked doors, or stow items up to 10 pounds.' },
+  { name: 'Guidance', level: 0, meta: 'Cantrip • Divination • 1 Action • Touch', desc: 'You touch one willing creature and choose a skill. Until the spell ends, the creature can add 1d4 to any ability check using the chosen skill.' },
+  { name: 'Fire Bolt', level: 0, meta: 'Cantrip • Evocation • 1 Action • 120 ft', desc: 'You hurl a mote of fire at a creature or object. Make a ranged spell attack; on a hit, the target takes 1d10 Fire damage (scales by 1d10 at 5th, 11th, 17th).' },
+  { name: 'Hex', level: 1, meta: 'Level 1 • Enchantment • 1 Bonus Action • 90 ft • Conc.', desc: 'You place a curse on a creature you can see. You deal an extra 1d6 Necrotic damage to the target whenever you hit it with an attack roll, and it has Disadvantage on ability checks made with one chosen ability.' },
+  { name: 'Armor of Agathys', level: 1, meta: 'Level 1 • Abjuration • 1 Bonus Action • Self', desc: 'Protective magical frost surrounds you, granting 5 Temporary Hit Points. If a creature hits you with a melee attack while you have these Temporary HP, the creature takes 5 Cold damage. (+5 Temp HP and +5 Cold damage per slot level above 1).' },
+  { name: 'Charm Person', level: 1, meta: 'Level 1 • Enchantment • 1 Action • 30 ft', desc: 'One Humanoid you can see makes a Wisdom saving throw (with Advantage if you or your allies are fighting it). On a failed save, it has the Charmed condition for 1 hour.' },
+  { name: 'Cure Wounds', level: 1, meta: 'Level 1 • Abjuration • 1 Action • Touch', desc: 'A creature you touch regains Hit Points equal to 2d8 + your spellcasting ability modifier (+2d8 per slot level above 1).' },
+  { name: 'Shield', level: 1, meta: 'Level 1 • Abjuration • 1 Reaction • Self', desc: 'An invisible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and take no damage from Magic Missile.' },
+  { name: 'Phantasmal Force', level: 2, meta: 'Level 2 • Illusion • 1 Action • 60 ft • Conc.', desc: 'You craft an illusion in the mind of a creature that fails an Intelligence saving throw. The phantasm appears real to the target and can deal 2d8 Psychic damage each round.' },
+  { name: 'Misty Step', level: 2, meta: 'Level 2 • Conjuration • 1 Bonus Action • Self', desc: 'Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space that you can see.' },
+  { name: 'Hold Person', level: 2, meta: 'Level 2 • Enchantment • 1 Action • 60 ft • Conc.', desc: 'Choose a Humanoid you can see within range. The target must succeed on a Wisdom saving throw or have the Paralyzed condition for the duration.' },
+  { name: 'Fireball', level: 3, meta: 'Level 3 • Evocation • 1 Action • 150 ft', desc: 'A bright streak flashes to a point you choose and blossoms into an explosion of flame. Each creature in a 20-foot-radius Sphere makes a Dexterity save, taking 8d6 Fire damage on a fail or half on a success.' },
+  { name: 'Counterspell', level: 3, meta: 'Level 3 • Abjuration • 1 Reaction • 60 ft', desc: 'You attempt to interrupt a creature in the process of casting a spell. In D&D 5.5e (2024), the target makes a Constitution saving throw; on a failure, the spell dissipates with no effect and the spell slot is not expended.' },
+  { name: 'Dimension Door', level: 4, meta: 'Level 4 • Conjuration • 1 Action • 500 ft', desc: 'You teleport yourself from your current location to any other spot within range, arriving at the exact spot desired. You can bring along one willing creature of your size or smaller.' },
+  { name: 'Greater Invisibility', level: 4, meta: 'Level 4 • Illusion • 1 Action • Touch • Conc.', desc: 'You or a creature you touch has the Invisible condition until the spell ends, even while attacking or casting spells.' },
+  { name: 'Synaptic Static', level: 5, meta: 'Level 5 • Enchantment • 1 Action • 120 ft', desc: 'Creatures in a 20-foot Sphere make an Intelligence save, taking 8d6 Psychic damage and subtracting 1d6 from attack rolls and ability checks for 1 minute on a failure.' }
+];
+
+const CLASS_GUIDES_55E = {
+  Warlock: {
+    hitDie: 'd8', spellAbility: 'cha',
+    steps: {
+      1: 'Choose Background, Origin Feat, Species, 2 Warlock skills, Pact Magic (1 slot, Lv 1), and 1 Eldritch Invocation (e.g., Pact of the Tome/Blade/Chain).',
+      2: 'Roll d8 + CON for Max HP. Gain Magical Cunning (1/Long Rest: 1-minute rite regains half your Pact Magic slots) and 2 more Eldritch Invocations (total 3).',
+      3: 'Roll d8 + CON for Max HP. Choose Warlock Subclass (Archfey, Celestial, Fiend, or Great Old One). Pact Magic slots upgrade to Level 2.',
+      4: 'Roll d8 + CON for Max HP. Gain Ability Score Improvement (+2 to one or +1 to two abilities) or a General Feat. Learn 1 additional Cantrip (total 3).',
+      5: 'Roll d8 + CON for Max HP. Proficiency Bonus increases to +3. Pact Magic slots upgrade to Level 3. Gain 2 more Eldritch Invocations (total 5).'
+    }
+  },
+  Cleric: {
+    hitDie: 'd8', spellAbility: 'wis',
+    steps: {
+      1: 'Choose Background, Origin Feat, Species, Divine Order (Protector or Thaumaturge), and Spellcasting.',
+      2: 'Roll d8 + CON for Max HP. Gain Channel Divinity (Divine Spark & Turn Undead).',
+      3: 'Roll d8 + CON for Max HP. Choose Cleric Subclass (Life, Light, Trickery, or War Domain). Unlock Level 2 Spell Slots.',
+      4: 'Roll d8 + CON for Max HP. Ability Score Improvement (+2 or +1/+1) or General Feat. Learn 1 extra Cantrip.',
+      5: 'Roll d8 + CON for Max HP. Proficiency Bonus +3. Gain Sear the Dead and Level 3 Spell Slots.'
+    }
+  },
+  Fighter: {
+    hitDie: 'd10', spellAbility: 'str',
+    steps: {
+      1: 'Choose Fighting Style Feat, Second Wind (2 uses), and 3 Weapon Masteries.',
+      2: 'Roll d10 + CON for Max HP. Gain Action Surge (1/Short or Long Rest) and Tactical Mind.',
+      3: 'Roll d10 + CON for Max HP. Choose Fighter Subclass (Battle Master, Champion, Eldritch Knight, or Psi Warrior).',
+      4: 'Roll d10 + CON for Max HP. Ability Score Improvement or General Feat; gain 1 additional Weapon Mastery.',
+      5: 'Roll d10 + CON for Max HP. Proficiency Bonus +3. Gain Extra Attack (2 attacks per Attack action) and Tactical Shift.'
+    }
+  },
+  Wizard: {
+    hitDie: 'd6', spellAbility: 'int',
+    steps: {
+      1: 'Choose Background, Origin Feat, Species, Ritual Adept, Arcane Recovery, and 6 Level-1 spells in your Spellbook.',
+      2: 'Roll d6 + CON for Max HP. Gain Scholar (Expertise in one academic skill) and add 2 spells to Spellbook.',
+      3: 'Roll d6 + CON for Max HP. Choose Wizard Subclass (Abjurer, Diviner, Evoker, or Illusionist). Unlock Level 2 Spell Slots.',
+      4: 'Roll d6 + CON for Max HP. Ability Score Improvement or General Feat. Add 2 spells and 1 Cantrip.',
+      5: 'Roll d6 + CON for Max HP. Proficiency Bonus +3. Gain Memorize Spell and Level 3 Spell Slots.'
+    }
+  },
+  Rogue: {
+    hitDie: 'd8', spellAbility: 'dex',
+    steps: {
+      1: 'Gain Expertise in 2 skills, Sneak Attack (1d6), Thieves\' Cant, and 2 Weapon Masteries.',
+      2: 'Roll d8 + CON for Max HP. Gain Cunning Action (Dash, Disengage, or Hide as a Bonus Action).',
+      3: 'Roll d8 + CON for Max HP. Choose Rogue Subclass (Arcane Trickster, Assassin, Soulknife, or Thief). Sneak Attack becomes 2d6.',
+      4: 'Roll d8 + CON for Max HP. Ability Score Improvement or General Feat.',
+      5: 'Roll d8 + CON for Max HP. Proficiency Bonus +3. Gain Cunning Strike (trade Sneak Attack dice for effects) and Uncanny Dodge. Sneak Attack 3d6.'
+    }
+  },
+  Barbarian: { hitDie: 'd12', spellAbility: 'str', steps: { 1: 'Rage (2/day), Unarmored Defense, 2 Weapon Masteries.', 2: 'Danger Sense & Reckless Attack.', 3: 'Choose Subclass (Berserker, Wild Heart, World Tree, Zealot) + Primal Knowledge.', 4: 'Ability Score Improvement or Feat.', 5: 'Extra Attack & Fast Movement (+10 ft / +3 m).' } },
+  Bard: { hitDie: 'd8', spellAbility: 'cha', steps: { 1: 'Bardic Inspiration (d6), Spellcasting.', 2: 'Expertise (2 skills) & Jack of All Trades (+half prof to non-proficient checks).', 3: 'Choose Subclass (Dance, Glamour, Lore, Valor) + Level 2 Spells.', 4: 'Ability Score Improvement or Feat.', 5: 'Font of Inspiration (regain Inspiration on Short Rest, d8 die) + Level 3 Spells.' } },
+  Druid: { hitDie: 'd8', spellAbility: 'wis', steps: { 1: 'Druidic, Primal Order (Magician or Warden), Spellcasting.', 2: 'Wild Shape & Wild Companion.', 3: 'Choose Subclass (Land, Moon, Sea, Stars) + Level 2 Spells.', 4: 'Ability Score Improvement or Feat.', 5: 'Wild Resurgence + Level 3 Spells.' } },
+  Monk: { hitDie: 'd8', spellAbility: 'dex', steps: { 1: 'Martial Arts (d6) & Unarmored Defense.', 2: 'Monk\'s Focus (Flurry of Blows, Patient Defense, Step of the Wind) & Unarmored Movement.', 3: 'Choose Subclass (Mercy, Shadow, Elements, Open Hand) & Deflect Attacks.', 4: 'Ability Score Improvement or Feat & Slow Fall.', 5: 'Extra Attack & Stunning Strike (d8 Martial Arts die).' } },
+  Paladin: { hitDie: 'd10', spellAbility: 'cha', steps: { 1: 'Lay on Hands, Spellcasting (1st level in 2024!), 2 Weapon Masteries.', 2: 'Fighting Style & Paladin\'s Smite (free Divine Smite prep).', 3: 'Choose Subclass (Devotion, Glory, Ancients, Vengeance) & Channel Divinity.', 4: 'Ability Score Improvement or Feat.', 5: 'Extra Attack & Faithful Steed (free Find Steed).' } },
+  Ranger: { hitDie: 'd10', spellAbility: 'wis', steps: { 1: 'Spellcasting (1st level in 2024!), Favored Enemy (free Hunter\'s Mark), 2 Weapon Masteries.', 2: 'Deft Explorer (Expertise + 2 languages) & Fighting Style.', 3: 'Choose Subclass (Beast Master, Fey Wanderer, Gloom Stalker, Hunter).', 4: 'Ability Score Improvement or Feat.', 5: 'Extra Attack & Roving (+10 ft / +3 m speed, Climb/Swim speed).' } },
+  Sorcerer: { hitDie: 'd6', spellAbility: 'cha', steps: { 1: 'Spellcasting & Innate Sorcery (+1 Spell Save DC, Advantage on Sorcerer spell attacks for 1 min).', 2: 'Font of Magic (Sorcery Points) & Metamagic (2 options).', 3: 'Choose Subclass (Aberrant, Clockwork, Draconic, Wild Magic) + Level 2 Spells.', 4: 'Ability Score Improvement or Feat.', 5: 'Sorcerous Restoration + Level 3 Spells.' } }
+};
+
+function createPlayerTemplate(isSybil) {
+  if (isSybil) {
+    return {
+      portrait: '',
+      bio: {
+        name: 'Sybil Blanchart', age: '29', species: 'Human', height: '170 cm',
+        appearance: 'Blonde, pale eyes, travel-worn dark coat', alignment: 'True Neutral',
+        languages: 'Common, Elvish', background: 'Charlatan',
+        characterClass: 'Warlock', subclass: 'Patron – The Archfey',
+        personality: 'Has no special interests except professional—unless nightmares and sleepwalking count. Not a fan of sleeping.',
+        backstory: 'Sybil remembers only the last eight months of her life after waking in an ancient crypt near Neverwinter with a worn staff, a small golden key, a mysterious note from the Voice, and a white cat named Shadow that shifts into a spectral lynx.'
+      },
+      levelUp: {
+        characterClass: 'Warlock', subclass: 'Patron – The Archfey', level: 4,
+        maxHp: 25, hitDieType: 'd8', speedMeters: 9, spellAbility: 'cha', attuneLimit: 5,
+        resourceName: 'Magical Cunning', resourceMax: 1,
+        extraFeatures: 'Eldritch Invocations (3/3): Agonizing Blast, Repelling Blast, Eldritch Spear',
+        baseStats: { str: 8, dex: 16, con: 14, int: 10, wis: 12, cha: 17 },
+        bonusStats: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
+        saveProf: { str: 0, dex: 0, con: 0, int: 0, wis: 1, cha: 1 },
+        saveBonus: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
+        skillProf: {
+          'Athletics': 0, 'Acrobatics': 0, 'Sleight of Hand': 1, 'Stealth': 0,
+          'Arcana': 1, 'History': 0, 'Investigation': 1, 'Nature': 1, 'Religion': 0,
+          'Animal Handling': 1, 'Insight': 0, 'Medicine': 0, 'Perception': 1, 'Survival': 1,
+          'Deception': 1, 'Intimidation': 0, 'Performance': 0, 'Persuasion': 0
+        },
+        skillBonus: {}
+      },
+      vitals: { hpActual: 19, tempHp: 0, hitDiceActual: 3, acTempBonus: 0, resourceActual: 1 },
+      slotsMax: { 1: 0, 2: 2, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 },
+      slotsUsed: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 },
+      spells: [
+        DND55_SPELLS.find(s => s.name === 'Eldritch Blast'),
+        DND55_SPELLS.find(s => s.name === 'Mage Hand'),
+        DND55_SPELLS.find(s => s.name === 'Hex'),
+        DND55_SPELLS.find(s => s.name === 'Armor of Agathys'),
+        DND55_SPELLS.find(s => s.name === 'Charm Person'),
+        DND55_SPELLS.find(s => s.name === 'Phantasmal Force'),
+        DND55_SPELLS.find(s => s.name === 'Dimension Door')
+      ],
+      inventory: [
+        { id: 'itm_1', name: 'Leather Armour', type: 'Light Armour', attune: false, baseAC: 11, maxDex: 99, acBonus: 0, saveBonus: 0, spellDC: 0, spellAtk: 0, atkBonus: 0, dmgDice: '', dmgType: '', range: '', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'Supple cured leather armor. Base AC 11 + Dex modifier.' },
+        { id: 'itm_2', name: 'Cloak of Protection', type: 'Wondrous / Cloak', attune: true, baseAC: 0, maxDex: 99, acBonus: 1, saveBonus: 1, spellDC: 0, spellAtk: 0, atkBonus: 0, dmgDice: '', dmgType: '', range: '', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'While wearing this cloak, you gain a +1 bonus to Armor Class and Saving Throws. Requires attunement.' },
+        { id: 'itm_3', name: 'Ancient Staff', type: 'Simple Melee Weapon', attune: false, baseAC: 0, maxDex: 99, acBonus: 0, saveBonus: 0, spellDC: 0, spellAtk: 0, atkBonus: 0, dmgDice: '1d6', dmgType: 'Bludgeoning', range: 'Melee (5 ft) • Versatile (1d8)', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'The staff looks old, yet its hidden arcane properties are not yet awakened.' },
+        { id: 'itm_4', name: 'Heavy Crossbow', type: 'Martial Ranged Weapon', attune: false, baseAC: 0, maxDex: 99, acBonus: 0, saveBonus: 0, spellDC: 0, spellAtk: 0, atkBonus: 0, dmgDice: '1d10', dmgType: 'Piercing', range: '100/400 ft • Two-Handed', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'Heavy wooden and steel crossbow.' },
+        { id: 'itm_5', name: 'Small Golden Key', type: 'Trinket / Key', attune: false, baseAC: 0, maxDex: 99, acBonus: 0, saveBonus: 0, spellDC: 0, spellAtk: 0, atkBonus: 0, dmgDice: '', dmgType: '', range: '', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'Key to a safe deposit box in the Neverwinter Counting House.' },
+        { id: 'itm_6', name: 'Occult Book & Patron Note', type: 'Gear', attune: false, baseAC: 0, maxDex: 99, acBonus: 0, saveBonus: 0, spellDC: 0, spellAtk: 0, atkBonus: 0, dmgDice: '', dmgType: '', range: '', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'A weathered grimoire and a mysterious contract signed by the Voice.' }
+      ],
+      equipped: {
+        leftHand: 'itm_3', armor: 'itm_1', cloak: 'itm_2', belt1: 'itm_5', misc1: 'itm_6'
+      },
+      sidekick: {
+        name: 'Shadow (Fey Lynx)', level: 4, ac: 15, hpActual: 30, hpMax: 30, hitDie: '3/3 (d8)',
+        stats: { str: 4, dex: 18, con: 9, int: 5, wis: 5, cha: 5 },
+        saves: 'STR -2, DEX +5, CON +1, INT -3, WIS -3, CHA -3',
+        skills: 'Acrobatics +6, Stealth +6, Arcana -1',
+        attacks: 'Claws: +5 to hit, 1d6+5 Slashing.\nJump and Bite: +5 to hit, 1d8+3 Piercing (Target makes STR Save DC 13 or falls Prone).',
+        notes: 'Willful Creature: Each round as a Bonus Action, Sybil can ask Shadow to act (Charisma Persuasion DC 12). If all characters are incapacitated, Shadow attacks on its own will.'
+      }
+    };
+  }
+  return {
+    portrait: '',
+    bio: {
+      name: 'Player 2 Hero', age: '25', species: 'Elf', height: '178 cm',
+      appearance: '', alignment: 'Neutral Good', languages: 'Common, Elvish',
+      background: 'Soldier', characterClass: 'Fighter', subclass: 'Champion',
+      personality: '', backstory: ''
+    },
+    levelUp: {
+      characterClass: 'Fighter', subclass: 'Champion', level: 4,
+      maxHp: 36, hitDieType: 'd10', speedMeters: 9, spellAbility: 'str', attuneLimit: 3,
+      resourceName: 'Second Wind', resourceMax: 2,
+      extraFeatures: 'Fighting Style: Defense (+1 AC in armor) • Weapon Masteries: Longsword, Longbow, Shield',
+      baseStats: { str: 17, dex: 14, con: 15, int: 10, wis: 12, cha: 8 },
+      bonusStats: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
+      saveProf: { str: 1, dex: 0, con: 1, int: 0, wis: 0, cha: 0 },
+      saveBonus: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
+      skillProf: { 'Athletics': 1, 'Intimidation': 1, 'Perception': 1, 'Survival': 1 },
+      skillBonus: {}
+    },
+    vitals: { hpActual: 36, tempHp: 0, hitDiceActual: 4, acTempBonus: 0, resourceActual: 2 },
+    slotsMax: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 },
+    slotsUsed: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 },
+    spells: [],
+    inventory: [
+      { id: 'p2_1', name: 'Chain Mail', type: 'Heavy Armour', attune: false, baseAC: 16, maxDex: 0, acBonus: 0, saveBonus: 0, spellDC: 0, spellAtk: 0, atkBonus: 0, dmgDice: '', dmgType: '', range: '', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'Interlocking metal rings. Base AC 16 (no Dex bonus).' },
+      { id: 'p2_2', name: 'Longsword +1', type: 'Martial Melee Weapon', attune: false, baseAC: 0, maxDex: 99, acBonus: 0, saveBonus: 0, spellDC: 0, spellAtk: 0, atkBonus: 1, dmgDice: '1d8', dmgType: 'Slashing', range: 'Melee (5 ft) • Sap Mastery', str:0, dex:0, con:0, int:0, wis:0, cha:0, icon: '', desc: 'Finely balanced blade granting +1 to attack and damage rolls.' }
+    ],
+    equipped: { armor: 'p2_1', rightHand: 'p2_2' },
+    sidekick: {
+      name: 'Companion / Mount', level: 1, ac: 12, hpActual: 15, hpMax: 15, hitDie: '2/2 (d8)',
+      stats: { str: 14, dex: 12, con: 12, int: 3, wis: 12, cha: 6 },
+      saves: 'STR +2, DEX +1', skills: 'Perception +3',
+      attacks: 'Bite: +4 to hit, 1d6+2 Piercing.', notes: 'Manual companion sheet.'
+    }
+  };
+}
+
+const DEFAULT_STATE = {
+  groupNames: { p1: 'Player 1', p2: 'Player 2', common: 'Common', rules: 'Rules' },
+  players: {
+    p1: createPlayerTemplate(true),
+    p2: createPlayerTemplate(false)
+  },
+  journal: [
+    {
+      id: 'q1',
+      title: 'The Road South from Neverwinter',
+      location: 'Neverwinter / Sword Coast',
+      status: 'In Progress',
+      desc: 'Follow the Voice\'s command to travel south and uncover the truth behind the five-year Pact and the golden key to the Counting House.'
+    }
+  ],
+  map: {
+    imageData: '',
+    zoom: 1,
+    pins: [
+      { id: 'pin1', x: 35, y: 40, label: 'Neverwinter (Starting Crypt)' }
+    ]
+  }
+};
+
+let state = JSON.parse(localStorage.getItem('dnd55e_campaign_state') || 'null') || DEFAULT_STATE;
+let activeGroup = 'p1';
+let activeSubtab = 'character';
+let dbRef = null;
+let isRemoteUpdate = false;
+
+// Initialize Firebase if config is provided
+if (firebaseConfig && firebaseConfig.databaseURL) {
+  try {
+    firebase.initializeApp(firebaseConfig);
+    dbRef = firebase.database().ref('dnd55e_campaign_room_1');
+    const badge = document.getElementById('sync-badge');
+    badge.textContent = 'Live Cloud Sync Active • Auto-Saved';
+    badge.classList.remove('local');
+
+    dbRef.on('value', (snapshot) => {
+      const val = snapshot.val();
+      if (val) {
+        isRemoteUpdate = true;
+        state = mergeDeep(DEFAULT_STATE, val);
+        localStorage.setItem('dnd55e_campaign_state', JSON.stringify(state));
+        renderAll();
+        isRemoteUpdate = false;
+      } else {
+        dbRef.set(state);
+      }
+    });
+  } catch (err) {
+    console.error('Firebase init error:', err);
+  }
+}
+
+function mergeDeep(target, source) {
+  const out = Object.assign({}, target);
+  if (isObject(target) && isObject(source)) {
+    Object.keys(source).forEach(key => {
+      if (isObject(source[key]) && !Array.isArray(source[key])) {
+        out[key] = mergeDeep(target[key] || {}, source[key]);
+      } else {
+        out[key] = source[key];
+      }
+    });
+  }
+  return out;
+}
+function isObject(item) { return item && typeof item === 'object' && !Array.isArray(item); }
+
+function saveState(skipRender = false) {
+  localStorage.setItem('dnd55e_campaign_state', JSON.stringify(state));
+  if (dbRef && !isRemoteUpdate) {
+    dbRef.set(state);
+  }
+  if (!skipRender) renderAll();
+}
+
+// CALCULATIONS ENGINE (D&D 5.5e)
+function getProfBonus(level) {
+  const lv = Math.max(1, Math.min(20, Number(level) || 1));
+  return Math.floor((lv - 1) / 4) + 2;
+}
+function getAbilityMod(score) {
+  return Math.floor(((Number(score) || 10) - 10) / 2);
+}
+function fmtSign(num) {
+  return num >= 0 ? `+${num}` : `${num}`;
+}
+
+function computeCharacterStats(pKey) {
+  const p = state.players[pKey];
+  const lu = p.levelUp;
+  const prof = getProfBonus(lu.level);
+  const inv = p.inventory || [];
+  const equippedIds = Object.values(p.equipped || {}).filter(Boolean);
+  const equippedItems = equippedIds.map(id => inv.find(i => i.id === id)).filter(Boolean);
+
+  // Sum item bonuses
+  const itemStatBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+  let itemSaveBonus = 0;
+  let itemACBonus = 0;
+  let itemSpellDC = 0;
+  let itemSpellAtk = 0;
+  let attunedCount = 0;
+  let baseArmorAC = null;
+  let armorMaxDex = 99;
+
+  equippedItems.forEach(item => {
+    if (item.attune) attunedCount++;
+    ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(k => {
+      itemStatBonus[k] += Number(item[k]) || 0;
+    });
+    itemSaveBonus += Number(item.saveBonus) || 0;
+    itemACBonus += Number(item.acBonus) || 0;
+    itemSpellDC += Number(item.spellDC) || 0;
+    itemSpellAtk += Number(item.spellAtk) || 0;
+    if (Number(item.baseAC) > 0) {
+      baseArmorAC = Number(item.baseAC);
+      armorMaxDex = item.maxDex !== undefined && item.maxDex !== '' ? Number(item.maxDex) : 99;
+    }
+  });
+
+  const finalStats = {};
+  const finalMods = {};
+  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(k => {
+    finalStats[k] = (Number(lu.baseStats[k]) || 10) + (Number(lu.bonusStats[k]) || 0) + itemStatBonus[k];
+    finalMods[k] = getAbilityMod(finalStats[k]);
+  });
+
+  const dexForAC = Math.min(finalMods.dex, armorMaxDex);
+  const armorClass = (baseArmorAC !== null ? baseArmorAC + dexForAC : 10 + finalMods.dex) + itemACBonus + (Number(p.vitals.acTempBonus) || 0);
+
+  const spellMod = finalMods[lu.spellAbility || 'cha'] || 0;
+  const spellAttack = prof + spellMod + itemSpellAtk;
+  const spellSaveDC = 8 + prof + spellMod + itemSpellDC;
+
+  // Saving throws & Skills
+  const saves = {};
+  const skills = {};
+  SKILLS_BY_ABILITY.forEach(group => {
+    const sProf = Number(lu.saveProf?.[group.key]) || 0;
+    const sExtra = Number(lu.saveBonus?.[group.key]) || 0;
+    saves[group.key] = finalMods[group.key] + Math.floor(prof * sProf) + sExtra + itemSaveBonus;
+
+    group.skills.forEach(skName => {
+      const skProf = Number(lu.skillProf?.[skName]) || 0;
+      const skExtra = Number(lu.skillBonus?.[skName]) || 0;
+      skills[skName] = finalMods[group.key] + Math.floor(prof * skProf) + skExtra;
+    });
+  });
+
+  const passivePerception = 10 + (skills['Perception'] || finalMods.wis);
+
+  // Equipped Weapons (Left Hand & Right Hand)
+  const weapons = [];
+  ['leftHand', 'rightHand'].forEach(handKey => {
+    const itm = inv.find(i => i.id === p.equipped?.[handKey]);
+    if (itm && (itm.dmgDice || (itm.type || '').toLowerCase().includes('weapon'))) {
+      const isRanged = (itm.type || '').toLowerCase().includes('ranged') || (itm.range || '').toLowerCase().includes('finesse');
+      const abilMod = isRanged ? Math.max(finalMods.dex, finalMods.str) : finalMods.str;
+      const isProf = true;
+      const atkTotal = abilMod + (isProf ? prof : 0) + (Number(itm.atkBonus) || 0);
+      const dmgBonus = abilMod + (Number(itm.atkBonus) || 0);
+      weapons.push({
+        hand: handKey === 'leftHand' ? 'Left Hand' : 'Right Hand',
+        name: itm.name,
+        atkTotal,
+        dmgDice: itm.dmgDice || '1d4',
+        dmgBonus,
+        dmgType: itm.dmgType || 'Physical',
+        range: itm.range || 'Melee'
+      });
+    }
+  });
+
+  return {
+    prof, finalStats, finalMods, saves, skills, passivePerception,
+    armorClass, spellAttack, spellSaveDC, attunedCount, weapons
+  };
+}
+
+// IMAGE COMPRESSION HELPER (keeps images fast & small for free cloud sync)
+function handleImageUpload(file, maxWidth, callback) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.8));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// TOOLTIP ENGINE
+const tooltipEl = document.getElementById('hover-tooltip');
+function showTooltip(e, title, meta, desc) {
+  tooltipEl.innerHTML = `<h4>${escapeHtml(title)}</h4>${meta ? `<div class="tt-meta">${escapeHtml(meta)}</div>` : ''}<div>${escapeHtml(desc || 'No description.')}</div>`;
+  tooltipEl.style.display = 'block';
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const x = Math.min(window.innerWidth - 360, e.clientX + 14);
+  const y = Math.min(window.innerHeight - 160, e.clientY + 14);
+  tooltipEl.style.left = Math.max(10, x) + 'px';
+  tooltipEl.style.top = Math.max(10, y) + 'px';
+}
+function hideTooltip() { tooltipEl.style.display = 'none'; }
+document.addEventListener('mousemove', (e) => {
+  if (tooltipEl.style.display === 'block') moveTooltip(e);
+});
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+// NAVIGATION RENDERING
+function renderNav() {
+  const groups = [
+    { id: 'p1', defaultSub: 'character' },
+    { id: 'p2', defaultSub: 'character' },
+    { id: 'common', defaultSub: 'journal' },
+    { id: 'rules', defaultSub: 'rules_main' }
+  ];
+  const groupBar = document.getElementById('group-bar');
+  groupBar.innerHTML = groups.map(g => `
+    <div class="group-tab ${activeGroup === g.id ? 'active' : ''}" onclick="switchGroup('${g.id}', '${g.defaultSub}')">
+      <span>${escapeHtml(state.groupNames[g.id])}</span>
+      <button class="rename-btn" title="Rename Group" onclick="event.stopPropagation(); renameGroup('${g.id}')">✎</button>
+    </div>
+  `).join('');
+
+  const subtabBar = document.getElementById('subtab-bar');
+  if (activeGroup === 'p1' || activeGroup === 'p2') {
+    const tabs = [
+      { id: 'character', label: '1. Character' },
+      { id: 'biography', label: '2. Biography' },
+      { id: 'inventory', label: '3. Inventory' },
+      { id: 'levelup', label: '4. Level-up' },
+      { id: 'sidepick', label: '5. Side-pick' }
+    ];
+    subtabBar.style.display = 'flex';
+    subtabBar.innerHTML = tabs.map(t => `
+      <button class="subtab ${activeSubtab === t.id ? 'active' : ''}" onclick="switchSubtab('${t.id}')">${t.label}</button>
+    `).join('');
+  } else if (activeGroup === 'common') {
+    const tabs = [
+      { id: 'journal', label: '1. Travel Journal' },
+      { id: 'map', label: '2. Interactive Map' }
+    ];
+    subtabBar.style.display = 'flex';
+    subtabBar.innerHTML = tabs.map(t => `
+      <button class="subtab ${activeSubtab === t.id ? 'active' : ''}" onclick="switchSubtab('${t.id}')">${t.label}</button>
+    `).join('');
+  } else {
+    subtabBar.style.display = 'none';
+  }
+}
+
+function switchGroup(gId, defaultSub) {
+  activeGroup = gId;
+  activeSubtab = defaultSub;
+  renderAll();
+}
+function switchSubtab(sId) {
+  activeSubtab = sId;
+  renderAll();
+}
+function renameGroup(gId) {
+  const next = prompt('Enter new name for this tab group:', state.groupNames[gId]);
+  if (next && next.trim()) {
+    state.groupNames[gId] = next.trim();
+    saveState();
+  }
+}
+
+// MAIN RENDER ROUTER
+function renderAll() {
+  renderNav();
+  const main = document.getElementById('app-main');
+  if (activeGroup === 'p1' || activeGroup === 'p2') {
+    if (activeSubtab === 'character') main.innerHTML = renderCharacterTab(activeGroup);
+    else if (activeSubtab === 'biography') main.innerHTML = renderBiographyTab(activeGroup);
+    else if (activeSubtab === 'inventory') main.innerHTML = renderInventoryTab(activeGroup);
+    else if (activeSubtab === 'levelup') main.innerHTML = renderLevelUpTab(activeGroup);
+    else if (activeSubtab === 'sidepick') main.innerHTML = renderSidePickTab(activeGroup);
+  } else if (activeGroup === 'common') {
+    if (activeSubtab === 'journal') main.innerHTML = renderJournalTab();
+    else main.innerHTML = renderMapTab();
+  } else {
+    main.innerHTML = renderRulesTab();
+  }
+}
+
+// 1. CHARACTER TAB (3-COLUMN)
+function renderCharacterTab(pKey) {
+  const p = state.players[pKey];
+  const calc = computeCharacterStats(pKey);
+  const inv = p.inventory || [];
+
+  // Left Column: Read-Only Stats, Saves & Skills
+  const abilitiesHtml = SKILLS_BY_ABILITY.map(ab => {
+    const score = calc.finalStats[ab.key];
+    const mod = calc.finalMods[ab.key];
+    const saveVal = calc.saves[ab.key];
+    const saveProf = Number(p.levelUp.saveProf?.[ab.key]) || 0;
+
+    const skillsRows = ab.skills.map(sk => {
+      const sp = Number(p.levelUp.skillProf?.[sk]) || 0;
+      const badge = sp === 2 ? '★' : sp === 1 ? '●' : sp === 0.5 ? '◐' : '○';
+      return `<div class="skill-row"><span>${badge} ${sk}</span><span class="skill-bonus">${fmtSign(calc.skills[sk])}</span></div>`;
+    }).join('');
+
+    return `
+      <div class="ability-block">
+        <div class="ability-score-box">
+          <div class="ab-name">${ab.name}</div>
+          <div class="ab-mod">${fmtSign(mod)}</div>
+          <div class="ab-raw">Score: ${score}</div>
+        </div>
+        <div class="skill-list">
+          <div class="skill-row save-row">
+            <span>${saveProf ? '●' : '○'} Saving Throw</span>
+            <span class="skill-bonus">${fmtSign(saveVal)}</span>
+          </div>
+          ${skillsRows}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Middle Column: Spells grouped by level
+  const spellLevels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const spellsHtml = spellLevels.map(lv => {
+    const lvSpells = (p.spells || []).filter(s => Number(s.level) === lv);
+    const maxSlots = lv === 0 ? 0 : (Number(p.slotsMax?.[lv]) || 0);
+    const usedSlots = lv === 0 ? 0 : (Number(p.slotsUsed?.[lv]) || 0);
+    if (lv > 0 && lvSpells.length === 0 && maxSlots === 0) return '';
+
+    let pips = '';
+    if (lv > 0) {
+      for (let i = 0; i < maxSlots; i++) {
+        const isUsed = i < usedSlots;
+        pips += `<div class="slot-pip ${isUsed ? 'used' : ''}" title="Click to toggle spell slot" onclick="toggleSpellSlot('${pKey}', ${lv}, ${i})"></div>`;
+      }
+      pips += `<span style="font-size:11px;color:var(--text-muted);margin-left:4px;">(${Math.max(0, maxSlots - usedSlots)}/${maxSlots})</span>`;
+    } else {
+      pips = `<span style="font-size:11px;color:var(--text-muted);">At Will</span>`;
+    }
+
+    const chips = lvSpells.map((sp, idx) => `
+      <span class="spell-chip"
+        onmouseenter="showTooltip(event, '${escapeHtml(sp.name)}', '${escapeHtml(sp.meta || 'Spell')}', '${escapeHtml(sp.desc)}')"
+        onmouseleave="hideTooltip()">
+        <span>✨ ${escapeHtml(sp.name)}</span>
+        <button class="rename-btn" title="Remove spell" onclick="removeSpell('${pKey}', '${escapeHtml(sp.name)}')">✕</button>
+      </span>
+    `).join('');
+
+    return `
+      <div class="spell-level-group">
+        <div class="spell-level-header">
+          <span>${lv === 0 ? 'Cantrips (Level 0)' : 'Level ' + lv + ' Spells'}</span>
+          <div class="slot-boxes">${pips}</div>
+        </div>
+        <div>${chips || '<span style="font-size:12px;color:var(--text-muted);">No spells prepared at this level.</span>'}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Equipped Weapons HTML
+  const weaponsHtml = calc.weapons.length ? calc.weapons.map(w => `
+    <div class="weapon-card">
+      <div style="display:flex;justify-content:space-between;font-weight:700;">
+        <span>⚔️ ${escapeHtml(w.name)} <small style="color:var(--text-muted)">(${w.hand})</small></span>
+        <span style="color:var(--gold-soft);">Attack: d20 ${fmtSign(w.atkTotal)}</span>
+      </div>
+      <div style="font-size:12.5px;margin-top:3px;">
+        Damage: <strong>${escapeHtml(w.dmgDice)} ${fmtSign(w.dmgBonus)}</strong> ${escapeHtml(w.dmgType)} • <span style="color:var(--text-muted)">${escapeHtml(w.range)}</span>
+      </div>
+    </div>
+  `).join('') : '<div style="font-size:12.5px;color:var(--text-muted);">Equip a weapon in Left Hand or Right Hand on the paperdoll to see attack stats.</div>';
+
+  // Right Column: Paperdoll Slots
+  const renderSlot = (slot) => {
+    const eqId = p.equipped?.[slot.id] || '';
+    const eqItem = inv.find(i => i.id === eqId);
+    const options = `<option value="">— Empty —</option>` + inv.map(i =>
+      `<option value="${i.id}" ${i.id === eqId ? 'selected' : ''}>${escapeHtml(i.name)}</option>`
+    ).join('');
+
+    const ttAttr = eqItem ? `
+      onmouseenter="showTooltip(event, '${escapeHtml(eqItem.name)}', '${escapeHtml(eqItem.type)} • Attune: ${eqItem.attune ? 'Yes' : 'No'}', '${escapeHtml(buildItemSummary(eqItem))}')"
+      onmouseleave="hideTooltip()"` : '';
+
+    return `
+      <div class="equip-slot" ${ttAttr}>
+        <div class="equip-slot-top">
+          ${eqItem && eqItem.icon ? `<img src="${eqItem.icon}" class="equip-icon" />` : `<div class="equip-icon" style="display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-muted);">🛡️</div>`}
+          <span class="equip-slot-name">${slot.label}</span>
+        </div>
+        <select onchange="equipItem('${pKey}', '${slot.id}', this.value)">${options}</select>
+      </div>
+    `;
+  };
+
+  const leftSlotsHtml = EQUIP_SLOTS.filter(s => s.side === 'left').map(renderSlot).join('');
+  const rightSlotsHtml = EQUIP_SLOTS.filter(s => s.side === 'right').map(renderSlot).join('');
+
+  return `
+    <div class="char-grid">
+      <!-- LEFTMOST COLUMN: NON-INTERACTIVE CALCULATED SHEET -->
+      <div class="card">
+        <div class="readonly-banner">🔒 Read-Only Sheet • Auto-calculated from Level-up &amp; Equipped Items</div>
+        <div class="char-header-box">
+          <div>
+            <div class="stat-label">Character Name</div>
+            <div class="stat-val">${escapeHtml(p.bio.name)}</div>
+            <div style="font-size:12px;color:var(--gold-soft);">${escapeHtml(p.levelUp.characterClass)} (${escapeHtml(p.levelUp.subclass)})</div>
+          </div>
+          <div>
+            <div class="stat-label">Level</div>
+            <div class="stat-val">${p.levelUp.level}</div>
+            <div style="font-size:11px;color:var(--text-muted);">Speed: ${p.levelUp.speedMeters} m</div>
+          </div>
+          <div>
+            <div class="stat-label">Proficiency</div>
+            <div class="stat-val">${fmtSign(calc.prof)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">Pass. Perc: ${calc.passivePerception}</div>
+          </div>
+        </div>
+        ${abilitiesHtml}
+      </div>
+
+      <!-- MIDDLE COLUMN: VITALS, SPELLS & ATTACKS -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>Combat &amp; Spellcasting Vitals</span>
+            <span style="display:flex;gap:6px;">
+              <button class="btn" onclick="shortRest('${pKey}')">Short Rest</button>
+              <button class="btn btn-gold" onclick="longRest('${pKey}')">Long Rest</button>
+            </span>
+          </div>
+          <div class="combat-vitals">
+            <div class="vital-box">
+              <div class="stat-label">Hit Points (Actual / Max)</div>
+              <div class="hp-controls">
+                <input type="number" value="${p.vitals.hpActual}" onchange="updateVital('${pKey}','hpActual',Number(this.value))" />
+                <span>/</span>
+                <strong style="font-size:18px;">${p.levelUp.maxHp}</strong>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+                Temp HP: <input type="number" style="width:44px;padding:2px 4px;" value="${p.vitals.tempHp}" onchange="updateVital('${pKey}','tempHp',Number(this.value))" />
+              </div>
+            </div>
+            <div class="vital-box">
+              <div class="stat-label">Armor Class</div>
+              <div class="vital-big">${calc.armorClass}</div>
+              <div style="font-size:11px;color:var(--text-muted);">
+                Temp AC: <input type="number" style="width:42px;padding:2px 4px;" value="${p.vitals.acTempBonus}" onchange="updateVital('${pKey}','acTempBonus',Number(this.value))" />
+              </div>
+            </div>
+            <div class="vital-box">
+              <div class="stat-label">Hit Point Die (${p.levelUp.hitDieType})</div>
+              <div class="hp-controls">
+                <input type="number" value="${p.vitals.hitDiceActual}" onchange="updateVital('${pKey}','hitDiceActual',Number(this.value))" />
+                <span>/</span>
+                <strong>${p.levelUp.level}</strong>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Attuned: <strong>${calc.attunedCount} / ${p.levelUp.attuneLimit}</strong></div>
+            </div>
+          </div>
+
+          <div class="combat-vitals">
+            <div class="vital-box">
+              <div class="stat-label">Spell Attack Bonus</div>
+              <div class="vital-big">${fmtSign(calc.spellAttack)}</div>
+            </div>
+            <div class="vital-box">
+              <div class="stat-label">Spell Save DC</div>
+              <div class="vital-big">${calc.spellSaveDC}</div>
+            </div>
+            <div class="vital-box">
+              <div class="stat-label">${escapeHtml(p.levelUp.resourceName || 'Class Resource')}</div>
+              <div class="hp-controls">
+                <input type="number" value="${p.vitals.resourceActual}" onchange="updateVital('${pKey}','resourceActual',Number(this.value))" />
+                <span>/</span>
+                <strong>${p.levelUp.resourceMax}</strong>
+              </div>
+            </div>
+          </div>
+          ${p.levelUp.extraFeatures ? `<div style="font-size:12px;background:var(--bg-card);padding:7px 10px;border-radius:6px;color:var(--gold-soft);">${escapeHtml(p.levelUp.extraFeatures)}</div>` : ''}
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Equipped Weapon Attacks</span></div>
+          ${weaponsHtml}
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Spells &amp; Spell Slots (Hover Spell for Details)</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <select id="spell-picker-${pKey}" style="flex:1;">
+              ${DND55_SPELLS.map((s, idx) => `<option value="${idx}">[Lv ${s.level}] ${s.name}</option>`).join('')}
+            </select>
+            <button class="btn btn-gold" onclick="addLibrarySpell('${pKey}')">+ Add Spell</button>
+            <button class="btn" onclick="addCustomSpell('${pKey}')">+ Custom Spell</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;font-size:12px;margin-bottom:10px;background:var(--bg-card);padding:6px 8px;border-radius:6px;">
+            <span>Configure Max Slots:</span>
+            <span>Lv</span>
+            <select id="slot-lv-${pKey}">${[1,2,3,4,5,6,7,8,9].map(l => `<option value="${l}">${l}</option>`).join('')}</select>
+            <span>Max:</span>
+            <input type="number" id="slot-cnt-${pKey}" min="0" max="6" value="2" style="width:48px;" />
+            <button class="btn" onclick="setMaxSlots('${pKey}')">Set Slots</button>
+          </div>
+          ${spellsHtml}
+        </div>
+      </div>
+
+      <!-- RIGHTMOST COLUMN: PORTRAIT & EQUIPMENT PAPERDOLL -->
+      <div class="card">
+        <div class="card-title"><span>Portrait &amp; Equipment Paperdoll</span></div>
+        <div class="portrait-mini-wrap">
+          ${p.portrait
+            ? `<img src="${p.portrait}" class="portrait-mini" />`
+            : `<div class="portrait-mini" style="display:flex;align-items:center;justify-content:center;font-size:28px;">🧙</div>`}
+          <div>
+            <div style="font-weight:700;font-size:15px;">${escapeHtml(p.bio.name)}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Hover equipped items to view bonuses</div>
+            <label class="btn btn-gold" style="cursor:pointer;display:inline-block;">
+              Upload Portrait
+              <input type="file" accept="image/*" style="display:none" onchange="uploadPortrait('${pKey}', event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="paperdoll-stage">
+          <div class="doll-col">${leftSlotsHtml}</div>
+          <div class="doll-silhouette">
+            <svg viewBox="0 0 120 320" width="110" height="300" fill="#d4af37">
+              <circle cx="60" cy="34" r="22"/>
+              <path d="M35 66 Q60 56 85 66 L96 145 L80 150 L74 95 L74 185 L86 295 L66 295 L60 205 L54 295 L34 295 L46 185 L46 95 L40 150 L24 145 Z"/>
+            </svg>
+            <div style="font-size:11px;color:var(--gold-soft);margin-top:4px;">Equipment Doll</div>
+          </div>
+          <div class="doll-col">${rightSlotsHtml}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildItemSummary(item) {
+  const parts = [];
+  if (item.baseAC) parts.push(`Base AC ${item.baseAC}`);
+  if (item.acBonus) parts.push(`AC ${fmtSign(item.acBonus)}`);
+  if (item.saveBonus) parts.push(`Saves ${fmtSign(item.saveBonus)}`);
+  if (item.spellDC) parts.push(`Spell DC ${fmtSign(item.spellDC)}`);
+  if (item.spellAtk) parts.push(`Spell Atk ${fmtSign(item.spellAtk)}`);
+  if (item.dmgDice) parts.push(`Damage ${item.dmgDice} ${item.dmgType}`);
+  ['str','dex','con','int','wis','cha'].forEach(k => {
+    if (item[k]) parts.push(`${k.toUpperCase()} ${fmtSign(item[k])}`);
+  });
+  return (parts.length ? `[${parts.join(', ')}] ` : '') + (item.desc || '');
+}
+
+// Character Interactions
+function updateVital(pKey, field, val) {
+  state.players[pKey].vitals[field] = val;
+  saveState();
+}
+function equipItem(pKey, slotId, itemId) {
+  if (!state.players[pKey].equipped) state.players[pKey].equipped = {};
+  state.players[pKey].equipped[slotId] = itemId;
+  saveState();
+}
+function toggleSpellSlot(pKey, lv, idx) {
+  const p = state.players[pKey];
+  const cur = Number(p.slotsUsed?.[lv]) || 0;
+  p.slotsUsed[lv] = idx < cur ? idx : idx + 1;
+  saveState();
+}
+function setMaxSlots(pKey) {
+  const lv = Number(document.getElementById(`slot-lv-${pKey}`).value);
+  const cnt = Number(document.getElementById(`slot-cnt-${pKey}`).value);
+  state.players[pKey].slotsMax[lv] = cnt;
+  state.players[pKey].slotsUsed[lv] = 0;
+  saveState();
+}
+function addLibrarySpell(pKey) {
+  const idx = Number(document.getElementById(`spell-picker-${pKey}`).value);
+  const sp = DND55_SPELLS[idx];
+  if (!state.players[pKey].spells) state.players[pKey].spells = [];
+  if (!state.players[pKey].spells.some(s => s.name === sp.name)) {
+    state.players[pKey].spells.push({ ...sp });
+    saveState();
+  }
+}
+function addCustomSpell(pKey) {
+  const name = prompt('Spell Name:');
+  if (!name) return;
+  const level = Number(prompt('Spell Level (0 for Cantrip, 1-9 for leveled):', '1')) || 0;
+  const meta = prompt('Casting Time, Range & School (e.g., 1 Action • 60 ft • Evocation):', '1 Action • 60 ft');
+  const desc = prompt('Full Spell Description:');
+  state.players[pKey].spells.push({ name, level, meta, desc });
+  saveState();
+}
+function removeSpell(pKey, spellName) {
+  state.players[pKey].spells = state.players[pKey].spells.filter(s => s.name !== spellName);
+  saveState();
+}
+function shortRest(pKey) {
+  const p = state.players[pKey];
+  if ((p.levelUp.characterClass || '').toLowerCase() === 'warlock') {
+    p.slotsUsed = { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0 };
+  }
+  saveState();
+}
+function longRest(pKey) {
+  const p = state.players[pKey];
+  p.vitals.hpActual = p.levelUp.maxHp;
+  p.vitals.resourceActual = p.levelUp.resourceMax;
+  p.vitals.hitDiceActual = Math.min(p.levelUp.level, (Number(p.vitals.hitDiceActual) || 0) + Math.max(1, Math.floor(p.levelUp.level / 2)));
+  p.slotsUsed = { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0 };
+  saveState();
+}
+function uploadPortrait(pKey, event) {
+  handleImageUpload(event.target.files[0], 420, (dataUrl) => {
+    state.players[pKey].portrait = dataUrl;
+    saveState();
+  });
+}
+
+// 2. BIOGRAPHY TAB
+function renderBiographyTab(pKey) {
+  const p = state.players[pKey];
+  const b = p.bio;
+  const field = (label, key) => `
+    <div class="form-group">
+      <label>${label}</label>
+      <input type="text" value="${escapeHtml(b[key])}" onchange="updateBio('${pKey}','${key}',this.value)" />
+    </div>
+  `;
+  return `
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><span>Full Character Portrait</span></div>
+        ${p.portrait
+          ? `<img src="${p.portrait}" class="bio-portrait-full" />`
+          : `<div class="bio-portrait-full" style="height:320px;display:flex;align-items:center;justify-content:center;font-size:64px;">🧙</div>`}
+        <label class="btn btn-gold" style="width:100%;text-align:center;display:block;cursor:pointer;">
+          Upload Full Portrait
+          <input type="file" accept="image/*" style="display:none" onchange="uploadPortrait('${pKey}', event)" />
+        </label>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Character Background &amp; Identity</span></div>
+        <div class="form-grid">
+          ${field('Name and Surname', 'name')}
+          ${field('Age', 'age')}
+          ${field('Species / Race', 'species')}
+          ${field('Height', 'height')}
+          ${field('Appearance', 'appearance')}
+          ${field('Alignment', 'alignment')}
+          ${field('Known Languages', 'languages')}
+          ${field('Background', 'background')}
+          ${field('Class', 'characterClass')}
+          ${field('Subclass', 'subclass')}
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Personality, Quirks, Bonds &amp; Flaws</label>
+          <textarea rows="3" onchange="updateBio('${pKey}','personality',this.value)">${escapeHtml(b.personality)}</textarea>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Full Backstory</label>
+          <textarea rows="9" onchange="updateBio('${pKey}','backstory',this.value)">${escapeHtml(b.backstory)}</textarea>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function updateBio(pKey, key, val) {
+  state.players[pKey].bio[key] = val;
+  saveState();
+}
+
+// 3. INVENTORY TAB
+let pendingItemIcon = '';
+function renderInventoryTab(pKey) {
+  const inv = state.players[pKey].inventory || [];
+  const rows = inv.map(item => `
+    <tr>
+      <td>${item.icon ? `<img src="${item.icon}" class="equip-icon" />` : '🎒'}</td>
+      <td><strong>${escapeHtml(item.name)}</strong><br><small style="color:var(--text-muted)">${escapeHtml(item.type)}</small></td>
+      <td>${item.attune ? 'Yes' : 'No'}</td>
+      <td>${escapeHtml(buildItemSummary(item))}</td>
+      <td><button class="btn btn-danger" onclick="deleteItem('${pKey}','${item.id}')">Delete</button></td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="card">
+      <div class="card-title"><span>Add New Item to Inventory (Automatically Available on Paperdoll &amp; Stats)</span></div>
+      <div class="form-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="form-group"><label>Item Name *</label><input id="ni-name" placeholder="e.g., Ring of Protection" /></div>
+        <div class="form-group"><label>Item Type</label><input id="ni-type" placeholder="Weapon, Light Armour, Ring..." /></div>
+        <div class="form-group"><label>Requires Attunement?</label><select id="ni-attune"><option value="false">No</option><option value="true">Yes</option></select></div>
+        <div class="form-group"><label>Item Picture</label><input type="file" accept="image/*" onchange="handleImageUpload(this.files[0], 120, d => pendingItemIcon = d)" /></div>
+
+        <div class="form-group"><label>Base Armor AC (if Armor)</label><input type="number" id="ni-baseac" value="0" /></div>
+        <div class="form-group"><label>Max Dex Bonus (99=unlimited, 0=heavy)</label><input type="number" id="ni-maxdex" value="99" /></div>
+        <div class="form-group"><label>AC Bonus (+1, +2...)</label><input type="number" id="ni-ac" value="0" /></div>
+        <div class="form-group"><label>Saving Throws Bonus</label><input type="number" id="ni-save" value="0" /></div>
+
+        <div class="form-group"><label>Spell Save DC Bonus</label><input type="number" id="ni-dc" value="0" /></div>
+        <div class="form-group"><label>Spell Attack Bonus</label><input type="number" id="ni-spatk" value="0" /></div>
+        <div class="form-group"><label>Weapon Attack/Dmg Bonus</label><input type="number" id="ni-atk" value="0" /></div>
+        <div class="form-group"><label>Weapon Damage Dice (e.g. 1d8)</label><input id="ni-dice" placeholder="1d8" /></div>
+
+        <div class="form-group"><label>Damage Type</label><input id="ni-dmgtype" placeholder="Slashing, Fire..." /></div>
+        <div class="form-group"><label>Range / Weapon Properties</label><input id="ni-range" placeholder="Melee / Versatile" /></div>
+        <div class="form-group"><label>Ability Bonuses (STR/DEX/CON)</label>
+          <div style="display:flex;gap:4px;">
+            <input type="number" id="ni-str" placeholder="STR" style="width:33%" />
+            <input type="number" id="ni-dex" placeholder="DEX" style="width:33%" />
+            <input type="number" id="ni-con" placeholder="CON" style="width:33%" />
+          </div>
+        </div>
+        <div class="form-group"><label>Ability Bonuses (INT/WIS/CHA)</label>
+          <div style="display:flex;gap:4px;">
+            <input type="number" id="ni-int" placeholder="INT" style="width:33%" />
+            <input type="number" id="ni-wis" placeholder="WIS" style="width:33%" />
+            <input type="number" id="ni-cha" placeholder="CHA" style="width:33%" />
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Full Item Description (Shown when hovering over equipped item on paperdoll)</label>
+        <textarea id="ni-desc" rows="2" placeholder="Describe magical properties, charges, or lore..."></textarea>
+      </div>
+      <button class="btn btn-gold" style="margin-top:10px;" onclick="addNewItem('${pKey}')">+ Add Item to Inventory</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Current Inventory (${inv.length} items)</span></div>
+      <table class="data-table">
+        <thead><tr><th>Icon</th><th>Item &amp; Type</th><th>Attune</th><th>Bonuses &amp; Description</th><th>Action</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function addNewItem(pKey) {
+  const name = document.getElementById('ni-name').value.trim();
+  if (!name) return alert('Please enter an item name.');
+  const newItem = {
+    id: 'itm_' + Date.now(),
+    name,
+    type: document.getElementById('ni-type').value || 'Gear',
+    attune: document.getElementById('ni-attune').value === 'true',
+    icon: pendingItemIcon || '',
+    baseAC: Number(document.getElementById('ni-baseac').value) || 0,
+    maxDex: Number(document.getElementById('ni-maxdex').value),
+    acBonus: Number(document.getElementById('ni-ac').value) || 0,
+    saveBonus: Number(document.getElementById('ni-save').value) || 0,
+    spellDC: Number(document.getElementById('ni-dc').value) || 0,
+    spellAtk: Number(document.getElementById('ni-spatk').value) || 0,
+    atkBonus: Number(document.getElementById('ni-atk').value) || 0,
+    dmgDice: document.getElementById('ni-dice').value.trim(),
+    dmgType: document.getElementById('ni-dmgtype').value.trim(),
+    range: document.getElementById('ni-range').value.trim(),
+    str: Number(document.getElementById('ni-str').value) || 0,
+    dex: Number(document.getElementById('ni-dex').value) || 0,
+    con: Number(document.getElementById('ni-con').value) || 0,
+    int: Number(document.getElementById('ni-int').value) || 0,
+    wis: Number(document.getElementById('ni-wis').value) || 0,
+    cha: Number(document.getElementById('ni-cha').value) || 0,
+    desc: document.getElementById('ni-desc').value.trim()
+  };
+  pendingItemIcon = '';
+  state.players[pKey].inventory.push(newItem);
+  saveState();
+}
+function deleteItem(pKey, itemId) {
+  state.players[pKey].inventory = state.players[pKey].inventory.filter(i => i.id !== itemId);
+  saveState();
+}
+
+// 4. LEVEL-UP TAB
+function renderLevelUpTab(pKey) {
+  const lu = state.players[pKey].levelUp;
+  const classNames = Object.keys(CLASS_GUIDES_55E);
+  const guideObj = CLASS_GUIDES_55E[lu.characterClass] || CLASS_GUIDES_55E.Warlock;
+  const lv = Number(lu.level) || 1;
+
+  let guideSteps = '';
+  for (let i = 1; i <= Math.min(lv, 5); i++) {
+    guideSteps += `<div style="margin-bottom:6px;"><strong>Level ${i}:</strong> ${guideObj.steps[i] || 'Increase Max HP by 1' + guideObj.hitDie + ' + CON modifier; check class table for new spells/features.'}</div>`;
+  }
+  if (lv > 5) {
+    guideSteps += `<div><strong>Levels 6–${lv}:</strong> Roll 1${guideObj.hitDie} + CON per level for Max HP. Gain Ability Score Improvements / Feats at levels 8, 12, 16, and Epic Boon at level 19.</div>`;
+  }
+
+  const statInputs = ['str','dex','con','int','wis','cha'].map(k => `
+    <tr>
+      <td><strong>${k.toUpperCase()}</strong></td>
+      <td><input type="number" value="${lu.baseStats[k]}" onchange="updateLevelUpStat('${pKey}','baseStats','${k}',Number(this.value))" style="width:70px;" /></td>
+      <td><input type="number" value="${lu.bonusStats[k]}" onchange="updateLevelUpStat('${pKey}','bonusStats','${k}',Number(this.value))" style="width:70px;" /></td>
+      <td>
+        <select onchange="updateLevelUpStat('${pKey}','saveProf','${k}',Number(this.value))">
+          <option value="0" ${(lu.saveProf?.[k]||0)===0?'selected':''}>0 (None)</option>
+          <option value="1" ${(lu.saveProf?.[k]||0)===1?'selected':''}>1 (Proficient)</option>
+          <option value="2" ${(lu.saveProf?.[k]||0)===2?'selected':''}>2 (Double)</option>
+        </select>
+      </td>
+      <td><input type="number" value="${lu.saveBonus?.[k]||0}" onchange="updateLevelUpStat('${pKey}','saveBonus','${k}',Number(this.value))" style="width:65px;" /></td>
+    </tr>
+  `).join('');
+
+  const allSkills = SKILLS_BY_ABILITY.flatMap(g => g.skills.map(s => ({ skill: s, ab: g.key.toUpperCase() })));
+  const skillInputs = allSkills.map(({ skill, ab }) => `
+    <tr>
+      <td>${skill} <small style="color:var(--text-muted)">(${ab})</small></td>
+      <td>
+        <select onchange="updateLevelUpStat('${pKey}','skillProf','${skill}',Number(this.value))">
+          <option value="0" ${(lu.skillProf?.[skill]||0)===0?'selected':''}>0 (None)</option>
+          <option value="0.5" ${(lu.skillProf?.[skill]||0)===0.5?'selected':''}>0.5 (Half)</option>
+          <option value="1" ${(lu.skillProf?.[skill]||0)===1?'selected':''}>1 (Proficient)</option>
+          <option value="2" ${(lu.skillProf?.[skill]||0)===2?'selected':''}>2 (Expertise)</option>
+        </select>
+      </td>
+      <td><input type="number" value="${lu.skillBonus?.[skill]||0}" onchange="updateLevelUpStat('${pKey}','skillBonus','${skill}',Number(this.value))" style="width:65px;" /></td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="card">
+      <div class="card-title"><span>D&amp;D 5.5e (2024) Class &amp; Level-Up Guide</span></div>
+      <div class="form-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:12px;">
+        <div class="form-group">
+          <label>Class</label>
+          <select onchange="updateLevelUpField('${pKey}','characterClass',this.value)">
+            ${classNames.map(c => `<option value="${c}" ${lu.characterClass===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subclass</label>
+          <input value="${escapeHtml(lu.subclass)}" onchange="updateLevelUpField('${pKey}','subclass',this.value)" />
+        </div>
+        <div class="form-group">
+          <label>Character Level (1–20)</label>
+          <input type="number" min="1" max="20" value="${lu.level}" onchange="updateLevelUpField('${pKey}','level',Number(this.value))" />
+        </div>
+        <div class="form-group">
+          <label>Spellcasting Ability</label>
+          <select onchange="updateLevelUpField('${pKey}','spellAbility',this.value)">
+            ${['str','dex','con','int','wis','cha'].map(k => `<option value="${k}" ${lu.spellAbility===k?'selected':''}>${k.toUpperCase()}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div style="background:var(--bg-card);border-left:4px solid var(--gold);padding:12px;border-radius:6px;font-size:13px;">
+        <div style="font-weight:700;color:var(--gold-soft);margin-bottom:6px;">Step-by-Step Level-Up Checklist for ${escapeHtml(lu.characterClass)} (Level ${lu.level}):</div>
+        ${guideSteps}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Core Vitals, Speed &amp; Class Feature Inputs</span></div>
+      <div class="form-grid" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="form-group"><label>Max Hit Points</label><input type="number" value="${lu.maxHp}" onchange="updateLevelUpField('${pKey}','maxHp',Number(this.value))" /></div>
+        <div class="form-group"><label>Hit Die Type</label><input value="${escapeHtml(lu.hitDieType)}" onchange="updateLevelUpField('${pKey}','hitDieType',this.value)" /></div>
+        <div class="form-group"><label>Speed (meters/turn)</label><input type="number" value="${lu.speedMeters}" onchange="updateLevelUpField('${pKey}','speedMeters',Number(this.value))" /></div>
+        <div class="form-group"><label>Attunement Limit</label><input type="number" value="${lu.attuneLimit}" onchange="updateLevelUpField('${pKey}','attuneLimit',Number(this.value))" /></div>
+        <div class="form-group"><label>Class Resource Max</label><input type="number" value="${lu.resourceMax}" onchange="updateLevelUpField('${pKey}','resourceMax',Number(this.value))" /></div>
+      </div>
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="form-group"><label>Class Resource Name (e.g. Magical Cunning, Rage, Channel Divinity)</label><input value="${escapeHtml(lu.resourceName)}" onchange="updateLevelUpField('${pKey}','resourceName',this.value)" /></div>
+        <div class="form-group"><label>Class Features / Eldritch Invocations / Notes Banner</label><input value="${escapeHtml(lu.extraFeatures)}" onchange="updateLevelUpField('${pKey}','extraFeatures',this.value)" /></div>
+      </div>
+    </div>
+
+    <div class="rules-grid">
+      <div class="card">
+        <div class="card-title"><span>Ability Scores &amp; Saving Throw Proficiencies</span></div>
+        <table class="data-table">
+          <thead><tr><th>Ability</th><th>Base Score</th><th>ASI / Feat +</th><th>Save Prof.</th><th>Extra Save +</th></tr></thead>
+          <tbody>${statInputs}</tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Skill Proficiencies (0 = None, 0.5 = Half, 1 = Prof, 2 = Expertise)</span></div>
+        <table class="data-table">
+          <thead><tr><th>Skill</th><th>Proficiency Multiplier</th><th>Extra Bonus</th></tr></thead>
+          <tbody>${skillInputs}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateLevelUpField(pKey, field, val) {
+  state.players[pKey].levelUp[field] = val;
+  if (field === 'characterClass') state.players[pKey].bio.characterClass = val;
+  if (field === 'subclass') state.players[pKey].bio.subclass = val;
+  saveState();
+}
+function updateLevelUpStat(pKey, group, key, val) {
+  if (!state.players[pKey].levelUp[group]) state.players[pKey].levelUp[group] = {};
+  state.players[pKey].levelUp[group][key] = val;
+  saveState();
+}
+
+// 5. SIDE-PICK (MANUAL COMPANION / SIDEKICK SHEET)
+function renderSidePickTab(pKey) {
+  const sk = state.players[pKey].sidekick;
+  const statBoxes = ['str','dex','con','int','wis','cha'].map(k => {
+    const val = Number(sk.stats[k]) || 10;
+    return `
+      <div class="vital-box">
+        <div class="ab-name">${k.toUpperCase()}</div>
+        <div class="ab-mod">${fmtSign(getAbilityMod(val))}</div>
+        <input type="number" style="width:58px;text-align:center;margin-top:4px;" value="${val}" onchange="updateSidekickStat('${pKey}','${k}',Number(this.value))" />
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="card">
+      <div class="card-title"><span>Side-Pick / Companion Simplified Sheet (Full Manual Input)</span></div>
+      <div class="form-grid" style="grid-template-columns: repeat(5, 1fr); margin-bottom:14px;">
+        <div class="form-group"><label>Companion Name</label><input value="${escapeHtml(sk.name)}" onchange="updateSidekick('${pKey}','name',this.value)" /></div>
+        <div class="form-group"><label>Level</label><input type="number" value="${sk.level}" onchange="updateSidekick('${pKey}','level',Number(this.value))" /></div>
+        <div class="form-group"><label>Armor Class</label><input type="number" value="${sk.ac}" onchange="updateSidekick('${pKey}','ac',Number(this.value))" /></div>
+        <div class="form-group"><label>HP (Actual / Max)</label>
+          <div style="display:flex;gap:4px;">
+            <input type="number" value="${sk.hpActual}" onchange="updateSidekick('${pKey}','hpActual',Number(this.value))" style="width:50%" />
+            <input type="number" value="${sk.hpMax}" onchange="updateSidekick('${pKey}','hpMax',Number(this.value))" style="width:50%" />
+          </div>
+        </div>
+        <div class="form-group"><label>Hit Point Die</label><input value="${escapeHtml(sk.hitDie)}" onchange="updateSidekick('${pKey}','hitDie',this.value)" /></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;">${statBoxes}</div>
+
+      <div class="form-grid">
+        <div class="form-group"><label>Saving Throws</label><input value="${escapeHtml(sk.saves)}" onchange="updateSidekick('${pKey}','saves',this.value)" /></div>
+        <div class="form-group"><label>Skills</label><input value="${escapeHtml(sk.skills)}" onchange="updateSidekick('${pKey}','skills',this.value)" /></div>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label>Attacks &amp; Special Actions</label>
+        <textarea rows="3" onchange="updateSidekick('${pKey}','attacks',this.value)">${escapeHtml(sk.attacks)}</textarea>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label>Special Rules, Loyalty &amp; Companion Bio</label>
+        <textarea rows="4" onchange="updateSidekick('${pKey}','notes',this.value)">${escapeHtml(sk.notes)}</textarea>
+      </div>
+    </div>
+  `;
+}
+function updateSidekick(pKey, field, val) {
+  state.players[pKey].sidekick[field] = val;
+  saveState();
+}
+function updateSidekickStat(pKey, stat, val) {
+  state.players[pKey].sidekick.stats[stat] = val;
+  saveState();
+}
+
+// COMMON 1: OLD TRAVEL JOURNAL
+function renderJournalTab() {
+  const quests = state.journal || [];
+  const entriesHtml = quests.map((q, idx) => {
+    const badgeCls = q.status === 'Completed' ? 'st-completed' : q.status === 'Failed' ? 'st-failed' : 'st-progress';
+    return `
+      <div class="quest-entry">
+        <div class="quest-header">
+          <div>
+            <span class="quest-title">✒️ ${escapeHtml(q.title)}</span>
+            ${q.location ? `<span style="margin-left:10px;font-style:italic;color:#6b4423;">— ${escapeHtml(q.location)}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-status ${badgeCls}">${escapeHtml(q.status)}</span>
+            <select style="background:#fffdf7;color:#2c1e12;border:1px solid #8b5a2b;" onchange="updateQuestStatus(${idx}, this.value)">
+              <option value="In Progress" ${q.status==='In Progress'?'selected':''}>In Progress</option>
+              <option value="Completed" ${q.status==='Completed'?'selected':''}>Completed</option>
+              <option value="Failed" ${q.status==='Failed'?'selected':''}>Failed</option>
+            </select>
+            <button class="btn btn-danger" onclick="deleteQuest(${idx})">✕</button>
+          </div>
+        </div>
+        <p style="white-space:pre-wrap;font-size:15px;line-height:1.55;">${escapeHtml(q.desc)}</p>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="journal-book">
+      <h2>📜 Party Travel Journal &amp; Quest Chronicle</h2>
+      <div class="journal-form">
+        <div class="form-group">
+          <label style="color:#4a2e16;">Quest / Rumor Title</label>
+          <input id="q-title" placeholder="e.g., Secrets of Vallaki" />
+        </div>
+        <div class="form-group">
+          <label style="color:#4a2e16;">Location / Patron</label>
+          <input id="q-loc" placeholder="e.g., Barovia" />
+        </div>
+        <div class="form-group">
+          <label style="color:#4a2e16;">Status</label>
+          <select id="q-status">
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Failed">Failed</option>
+          </select>
+        </div>
+        <button class="btn btn-gold" onclick="addQuest()">Inscribe Quest</button>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label style="color:#4a2e16;">Chronicle Details &amp; Clues</label>
+          <textarea id="q-desc" rows="2" placeholder="Record NPC names, clues, rewards, or travel notes..."></textarea>
+        </div>
+      </div>
+      ${entriesHtml || '<p style="font-style:italic;">The parchment pages await your party\'s first adventure...</p>'}
+    </div>
+  `;
+}
+
+function addQuest() {
+  const title = document.getElementById('q-title').value.trim();
+  if (!title) return alert('Enter a quest title.');
+  state.journal.unshift({
+    id: 'q_' + Date.now(),
+    title,
+    location: document.getElementById('q-loc').value.trim(),
+    status: document.getElementById('q-status').value,
+    desc: document.getElementById('q-desc').value.trim()
+  });
+  saveState();
+}
+function updateQuestStatus(idx, status) {
+  state.journal[idx].status = status;
+  saveState();
+}
+function deleteQuest(idx) {
+  state.journal.splice(idx, 1);
+  saveState();
+}
+
+// COMMON 2: INTERACTIVE MAP WITH ZOOM & MOVABLE RED PINS
+let draggingPinIdx = null;
+function renderMapTab() {
+  const map = state.map || { imageData: '', zoom: 1, pins: [] };
+  const zoom = Number(map.zoom) || 1;
+  const pinsHtml = (map.pins || []).map((pin, idx) => `
+    <div class="map-pin" style="left:${pin.x}%; top:${pin.y}%;"
+      onmousedown="startDragPin(event, ${idx})"
+      ondblclick="editPinLabel(${idx})"
+      title="Drag to move • Double-click to rename">
+      <div class="pin-head"></div>
+      <div class="pin-label">${escapeHtml(pin.label || 'Marker')}</div>
+    </div>
+  `).join('');
+
+  const defaultSvgMap = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+      <rect width="1200" height="750" fill="#e8d8b5"/>
+      <path d="M0 180 Q280 220 340 420 T420 750 L0 750 Z" fill="#93b7be"/>
+      <text x="80" y="520" font-family="Georgia" font-size="28" fill="#3a5a63" font-style="italic">The Sea of Swords</text>
+      <path d="M360 120 L550 240 L620 480 L890 610" stroke="#8b5a2b" stroke-width="5" stroke-dasharray="12,8" fill="none"/>
+      <text x="480" y="90" font-family="Georgia" font-size="34" fill="#4a2e16" font-weight="bold">Campaign World Map (Upload Your Own Map Image Above)</text>
+    </svg>
+  `);
+
+  return `
+    <div class="card">
+      <div class="map-toolbar">
+        <label class="btn btn-gold" style="cursor:pointer;">
+          🗺️ Upload Map Image
+          <input type="file" accept="image/*" style="display:none" onchange="uploadMapFile(event)" />
+        </label>
+        <button class="btn" onclick="addMapPin()">📍 Add Red Pin</button>
+        <button class="btn" onclick="changeMapZoom(0.2)">🔍 Zoom In (+)</button>
+        <button class="btn" onclick="changeMapZoom(-0.2)">🔎 Zoom Out (-)</button>
+        <button class="btn" onclick="resetMapZoom()">Reset Zoom (${Math.round(zoom * 100)}%)</button>
+        <span style="font-size:12px;color:var(--text-muted);">Tip: Drag any red pin to move it • Double-click a pin to rename or delete it.</span>
+      </div>
+
+      <div class="map-viewport">
+        <div class="map-canvas" id="map-canvas" style="transform: scale(${zoom});">
+          <img id="map-img" src="${map.imageData || defaultSvgMap}" />
+          ${pinsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function uploadMapFile(event) {
+  handleImageUpload(event.target.files[0], 1600, (dataUrl) => {
+    state.map.imageData = dataUrl;
+    saveState();
+  });
+}
+function changeMapZoom(delta) {
+  state.map.zoom = Math.max(0.4, Math.min(3, Number(((state.map.zoom || 1) + delta).toFixed(2))));
+  saveState();
+}
+function resetMapZoom() {
+  state.map.zoom = 1;
+  saveState();
+}
+function addMapPin() {
+  const label = prompt('Location label for the red pin:', 'Party Location');
+  if (label === null) return;
+  state.map.pins.push({ id: 'pin_' + Date.now(), x: 50, y: 50, label: label || 'Marker' });
+  saveState();
+}
+function editPinLabel(idx) {
+  const cur = state.map.pins[idx];
+  const next = prompt('Edit pin name (or type DELETE to remove pin):', cur.label);
+  if (next === null) return;
+  if (next.trim().toUpperCase() === 'DELETE') {
+    state.map.pins.splice(idx, 1);
+  } else {
+    state.map.pins[idx].label = next.trim() || 'Marker';
+  }
+  saveState();
+}
+function startDragPin(e, idx) {
+  e.preventDefault();
+  draggingPinIdx = idx;
+}
+document.addEventListener('mousemove', (e) => {
+  if (draggingPinIdx === null) return;
+  const img = document.getElementById('map-img');
+  if (!img) return;
+  const rect = img.getBoundingClientRect();
+  const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+  state.map.pins[draggingPinIdx].x = Number(xPct.toFixed(2));
+  state.map.pins[draggingPinIdx].y = Number(yPct.toFixed(2));
+  const pinEls = document.querySelectorAll('.map-pin');
+  if (pinEls[draggingPinIdx]) {
+    pinEls[draggingPinIdx].style.left = xPct + '%';
+    pinEls[draggingPinIdx].style.top = yPct + '%';
+  }
+});
+document.addEventListener('mouseup', () => {
+  if (draggingPinIdx !== null) {
+    draggingPinIdx = null;
+    saveState(true);
+  }
+});
+
+// GROUP 4: D&D 5.5e (2024) BASIC RULES REFERENCE
+function renderRulesTab() {
+  return `
+    <div class="rules-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Turn Structure &amp; 2024 Combat Actions</span></div>
+        <p style="font-size:13px;margin-bottom:8px;">On your turn, you can <strong>Move</strong> up to your Speed (in meters) and take <strong>1 Action</strong>, plus up to <strong>1 Bonus Action</strong> (if a feature grants one) and <strong>1 Reaction</strong> per round.</p>
+        <ul style="padding-left:18px;font-size:13px;line-height:1.6;">
+          <li><strong>Attack:</strong> Make a melee/ranged attack (or grapple/shove via Unarmed Strike).</li>
+          <li><strong>Magic:</strong> Cast a spell with a 1-Action casting time or use a magic item.</li>
+          <li><strong>Dash:</strong> Gain extra movement equal to your Speed for the current turn.</li>
+          <li><strong>Disengage:</strong> Your movement doesn't provoke Opportunity Attacks for the rest of the turn.</li>
+          <li><strong>Dodge:</strong> Attack rolls against you have Disadvantage; you have Advantage on DEX saves.</li>
+          <li><strong>Help:</strong> Give an ally Advantage on their next ability check or attack roll against a target within 5 ft (1.5 m).</li>
+          <li><strong>Hide:</strong> Make a Stealth check (DC 15 in 5.5e) to gain the Invisible condition while concealed.</li>
+          <li><strong>Influence / Search / Study / Utilize:</strong> Persuade/intimidate NPCs, spot hidden things, recall lore, or interact with objects.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. D20 Tests, Proficiency &amp; Heroic Inspiration</span></div>
+        <ul style="padding-left:18px;font-size:13px;line-height:1.65;">
+          <li><strong>D20 Test Formula:</strong> <code>1d20 + Ability Modifier + Proficiency Bonus (if proficient) + Misc Bonuses</code>.</li>
+          <li><strong>Advantage &amp; Disadvantage:</strong> Roll two d20s; take the higher (Advantage) or lower (Disadvantage). Multiple sources never stack, and any combination of both cancels out to a normal roll.</li>
+          <li><strong>Heroic Inspiration (2024 Rule):</strong> You can spend Heroic Inspiration immediately after rolling <em>any</em> die (including damage or a d20) to reroll that die and use the new result.</li>
+          <li><strong>Passive Checks:</strong> <code>10 + Total Skill Bonus</code> (used for Passive Perception without rolling).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Spellcasting Rules (D&amp;D 5.5e)</span></div>
+        <ul style="padding-left:18px;font-size:13px;line-height:1.65;">
+          <li><strong>One Spell Slot per Turn:</strong> On a single turn, you can expend only <strong>one spell slot</strong> to cast a spell (for example, you cannot cast both a Bonus Action leveled spell and an Action leveled spell with slots on the same turn).</li>
+          <li><strong>Concentration:</strong> Only one Concentration spell at a time. Taking damage requires a <code>CON Save (DC = max(10, half damage taken))</code>.</li>
+          <li><strong>Ritual Casting:</strong> Any prepared spell with the <em>Ritual</em> tag can be cast without expending a spell slot by adding 10 minutes to its casting time.</li>
+          <li><strong>Warlock Pact Magic:</strong> All Pact Magic slots are the same level and refresh on a <strong>Short or Long Rest</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Cover, Death Saves &amp; 2024 Exhaustion</span></div>
+        <ul style="padding-left:18px;font-size:13px;line-height:1.65;">
+          <li><strong>Cover:</strong> Half Cover grants <strong>+2 AC &amp; DEX saves</strong>; Three-Quarters Cover grants <strong>+5 AC &amp; DEX saves</strong>; Total Cover prevents direct targeting.</li>
+          <li><strong>Dropping to 0 HP:</strong> Make a Death Saving Throw at the start of each turn (DC 10). 3 successes stabilize you; 3 failures mean death. Natural 20 regains 1 HP; Natural 1 counts as 2 failures.</li>
+          <li><strong>2024 Exhaustion (Levels 1–6):</strong> Each level of Exhaustion subtracts <strong>2 × Exhaustion Level</strong> from all D20 Tests and reduces your Speed by <strong>1.5 m (5 ft) × Exhaustion Level</strong>. Level 6 causes death; a Long Rest removes 1 level.</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+// JSON BACKUP EXPORT / IMPORT
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dnd55e-campaign-backup.json';
+  a.click();
+}
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      state = JSON.parse(e.target.result);
+      saveState();
+      alert('Campaign backup restored!');
+    } catch {
+      alert('Invalid backup JSON file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+renderAll();
+</script>
+</body>
+</html>
