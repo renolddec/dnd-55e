@@ -1627,21 +1627,21 @@
     .clock-timeline-canvas {
       position: relative;
       min-width: 100%;
-      height: 150px;
+      height: 170px;
       margin-top: 8px;
     }
     .clock-timeline-axis {
       position: absolute;
       left: 36px;
       right: 36px;
-      top: 74px;
+      top: 94px;
       height: 3px;
       background: linear-gradient(90deg, var(--border-dim), var(--border-gold), var(--border-dim));
       border-radius: 2px;
     }
     .clock-tl-node {
       position: absolute;
-      top: 74px;
+      top: 94px;
       transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
@@ -1684,6 +1684,7 @@
       color: var(--gold-bright);
     }
     .clock-tl-node.is-today .clock-tl-tag-top {
+      bottom: 42px;
       background: var(--crimson);
       border-color: var(--gold-bright);
       color: #fff;
@@ -2046,6 +2047,42 @@ function getClassSpellLimits(charClass, subclass, level, selectedFeatures = []) 
     cantrips += 1;
   }
   return { cantrips, prepared: entry.prepared[lvl] || 0 };
+}
+
+function getWarlockMaxInvocations(level) {
+  const table = [0, 1, 3, 3, 3, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10];
+  return table[Math.max(1, Math.min(20, Number(level) || 1))] || 1;
+}
+
+function getClassFeatureLimits(charClass, level) {
+  const lvl = Math.max(1, Math.min(20, Number(level) || 1));
+  if (charClass === 'Warlock') {
+    return getWarlockMaxInvocations(lvl);
+  }
+  if (charClass === 'Sorcerer') {
+    if (lvl < 2) return 0;
+    if (lvl < 10) return 2;
+    if (lvl < 17) return 4;
+    return 6;
+  }
+  if (charClass === 'Cleric') {
+    // 1 Divine Order (Lvl 1) + 2 Channel Divinity options (Lvl 2) + 1 Blessed Strikes (Lvl 7) + 1 Divine Intervention (Lvl 10)
+    if (lvl >= 10) return 5;
+    if (lvl >= 7) return 4;
+    if (lvl >= 2) return 3;
+    return 1;
+  }
+  if (charClass === 'Druid') {
+    // 1 Primal Order (Lvl 1) + 1 Elemental Fury (Lvl 7)
+    return lvl >= 7 ? 2 : 1;
+  }
+  if (charClass === 'Fighter') {
+    return 1;
+  }
+  if (charClass === 'Paladin' || charClass === 'Ranger') {
+    return lvl >= 2 ? 1 : 0;
+  }
+  return Math.max(1, Math.floor(lvl / 3) + 1);
 }
 
 /* ============================================================================
@@ -3305,7 +3342,7 @@ const DEFAULT_STATE = {
       journal: 'Journal',
       characters: 'Characters',
       history: 'History of the Valley',
-      clock: 'Clock',
+      clock: 'Calendar',
       map: 'Map',
       partyInventory: 'Party Inventory',
       spells: 'Spells',
@@ -3313,11 +3350,20 @@ const DEFAULT_STATE = {
       chronicle: 'Chronicle'
     },
     subLabels: {
-      character: 'Character',
-      biography: 'Biography',
-      inventory: 'Inventory',
-      levelup: 'Level-up',
-      sidepick: 'Side-pick'
+      p1: {
+        character: 'Character',
+        biography: 'Biography',
+        inventory: 'Inventory',
+        levelup: 'Level-up',
+        sidepick: 'Side-pick'
+      },
+      p2: {
+        character: 'Character',
+        biography: 'Biography',
+        inventory: 'Inventory',
+        levelup: 'Level-up',
+        sidepick: 'Side-pick'
+      }
     }
   },
   players: {
@@ -3337,6 +3383,7 @@ const DEFAULT_STATE = {
     pdfUrl: ''
   },
   partyInventory: '',
+  rulesHtml: '',
   characters: [
     {
       id: 'npc_1',
@@ -3519,11 +3566,15 @@ function loadLocalCacheIntoState() {
     if (cached) {
       const parsed = JSON.parse(cached);
       state = deepMerge(DEFAULT_STATE, parsed);
+      if (state.meta?.labels?.clock === 'Clock') {
+        state.meta.labels.clock = 'Calendar';
+      }
       state.players.p1 = normalizePlayer(parsed.players?.p1, DEFAULT_STATE.players.p1);
       state.players.p2 = normalizePlayer(parsed.players?.p2, DEFAULT_STATE.players.p2);
       state.history = normalizeHistory(state.history);
       state.chronicle = normalizeChronicle(state.chronicle);
       state.partyInventory = typeof state.partyInventory === 'string' ? state.partyInventory : '';
+      state.rulesHtml = typeof state.rulesHtml === 'string' ? state.rulesHtml : '';
       state.characters = Array.isArray(state.characters) ? state.characters : Object.values(state.characters || {});
       state.clock = normalizeClock(state.clock);
     }
@@ -3616,6 +3667,9 @@ function startDatabaseSync(user) {
     }
     isApplyingRemote = true;
     state = deepMerge(DEFAULT_STATE, val);
+    if (state.meta?.labels?.clock === 'Clock') {
+      state.meta.labels.clock = 'Calendar';
+    }
     state.players.p1 = normalizePlayer(val.players?.p1, DEFAULT_STATE.players.p1);
     state.players.p2 = normalizePlayer(val.players?.p2, DEFAULT_STATE.players.p2);
     state.journal = Array.isArray(val.journal) ? val.journal : Object.values(val.journal || {});
@@ -3624,6 +3678,7 @@ function startDatabaseSync(user) {
     state.history = normalizeHistory(val.history);
     state.chronicle = normalizeChronicle(val.chronicle);
     state.partyInventory = typeof val.partyInventory === 'string' ? val.partyInventory : '';
+    state.rulesHtml = typeof val.rulesHtml === 'string' ? val.rulesHtml : '';
     state.characters = Array.isArray(val.characters) ? val.characters : Object.values(val.characters || {});
     state.clock = normalizeClock(val.clock);
     localStorage.setItem('grimoire_vtt_55_state', JSON.stringify(state));
@@ -3951,26 +4006,52 @@ function selectSub(subKey) {
   renderAll();
 }
 
+function getPlayerSubLabels(pKey) {
+  const defaults = {
+    character: 'Character',
+    biography: 'Biography',
+    inventory: 'Inventory',
+    levelup: 'Level-up',
+    sidepick: 'Side-pick'
+  };
+  const sl = state.meta.subLabels || {};
+  // Supports both new per-player structure and legacy flat Firebase data
+  if (sl[pKey] && typeof sl[pKey] === 'object') {
+    return { ...defaults, ...sl[pKey] };
+  }
+  return { ...defaults, ...sl };
+}
+
 function renameTab(event, type, key) {
   event.stopPropagation();
   const fallbacks = {
     history: 'History of the Valley',
-    clock: 'Clock',
+    clock: 'Calendar',
     partyInventory: 'Party Inventory',
     chronicle: 'Chronicle',
     characters: 'Characters'
   };
+  const activePlayer = uiState.activePrimary;
   const current = type === 'primary'
     ? (state.meta.labels[key] || fallbacks[key] || '')
-    : state.meta.subLabels[key];
+    : getPlayerSubLabels(activePlayer)[key];
+
   const next = prompt('Enter new tab name:', current);
   if (next && next.trim()) {
     if (type === 'primary') {
       state.meta.labels[key] = next.trim();
       saveState(`meta/labels/${key}`, next.trim());
     } else {
-      state.meta.subLabels[key] = next.trim();
-      saveState(`meta/subLabels/${key}`, next.trim());
+      const updatedPlayerSubs = getPlayerSubLabels(activePlayer);
+      updatedPlayerSubs[key] = next.trim();
+      if (!state.meta.subLabels || typeof state.meta.subLabels[activePlayer] !== 'object') {
+        state.meta.subLabels = {
+          p1: getPlayerSubLabels('p1'),
+          p2: getPlayerSubLabels('p2')
+        };
+      }
+      state.meta.subLabels[activePlayer] = updatedPlayerSubs;
+      saveState(`meta/subLabels/${activePlayer}`, updatedPlayerSubs);
     }
     renderAll();
   }
@@ -3978,7 +4059,6 @@ function renameTab(event, type, key) {
 
 function renderNavigation() {
   const L = state.meta.labels;
-  const SL = state.meta.subLabels;
   const nav = document.getElementById('primary-nav');
   const sub = document.getElementById('sub-nav');
 
@@ -4003,7 +4083,7 @@ function renderNavigation() {
     const pClass = item.isPlayer ? 'player-group' : '';
     const fallbacks = {
       history: 'History of the Valley',
-      clock: 'Clock',
+      clock: 'Calendar',
       partyInventory: 'Party Inventory',
       chronicle: 'Chronicle',
       characters: 'Characters'
@@ -4018,6 +4098,7 @@ function renderNavigation() {
   }).join('');
 
   if (uiState.activePrimary === 'p1' || uiState.activePrimary === 'p2') {
+    const SL = getPlayerSubLabels(uiState.activePrimary);
     sub.style.display = 'flex';
     const subKeys = ['character', 'biography', 'inventory', 'levelup', 'sidepick'];
     sub.innerHTML = `
@@ -4223,7 +4304,7 @@ function renderPlayerCharacter(pKey) {
     `;
   }
 
-  // Class-Specific Selectable Features / Eldritch Invocations Box (Requirement #2)
+  // Class-Specific Selectable Features / Eldritch Invocations Box
   const featureMeta = getFeatureCatalogMeta(lu.charClass);
   const availableFeatures = allSpells.filter(s =>
     (s.level === 'Invocation' || s.level === 'Class Feature') &&
@@ -4235,18 +4316,24 @@ function renderPlayerCharacter(pKey) {
     return ft && Array.isArray(ft.classes) && ft.classes.includes(lu.charClass);
   });
 
+  const maxFeatureLimit = getClassFeatureLimits(lu.charClass, st.level);
+  const isFeatAtLimit = selectedFeatIds.length >= maxFeatureLimit;
+
   const featChipsHtml = selectedFeatIds.map(fid => {
     const ft = spellMap[fid];
     if (!ft) return '';
-    const meta = `${ft.school} • ${ft.comp} • ${ft.time}`;
+    const isInvocation = ft.level === 'Invocation' || lu.charClass === 'Warlock';
+    const counterLabel = isInvocation ? 'Eldritch Invocations' : st.clsInfo.resourceName;
+    const meta = `CLICK TO USE (Reduces ${counterLabel} by 1) • ${ft.school} • ${ft.comp} • ${ft.time}`;
     return `
-      <span class="prepared-spell-chip" style="border-color:var(--gold-mid);"
+      <span class="prepared-spell-chip" style="border-color:var(--gold-mid);cursor:pointer;"
+            onclick="useSpecialFeature('${pKey}', '${fid}')"
             onmouseenter="showTooltip(event, '${escapeHtml(ft.name)}', '${escapeHtml(meta)}', '${escapeHtml(ft.desc)}')"
             onmousemove="moveTooltip(event)"
             onmouseleave="hideTooltip()">
         <span>★ ${escapeHtml(ft.name)}</span>
-        <button type="button" style="background:none;border:none;color:#d68a8a;cursor:pointer;padding:0 2px;"
-                onclick="removeSelectedFeature('${pKey}', '${fid}')">×</button>
+        <button type="button" title="Remove feature" style="background:none;border:none;color:#d68a8a;cursor:pointer;padding:0 2px;"
+                onclick="event.stopPropagation(); removeSelectedFeature('${pKey}', '${fid}')">×</button>
       </span>
     `;
   }).join('');
@@ -4254,12 +4341,15 @@ function renderPlayerCharacter(pKey) {
   spellsSectionHtml += `
     <div class="spell-lvl-box" style="border-color:var(--border-gold);">
       <div class="spell-lvl-header">
-        <span>${escapeHtml(featureMeta.title)}</span>
+        <span>${escapeHtml(featureMeta.title)} — ${selectedFeatIds.length} / ${maxFeatureLimit}</span>
       </div>
       <div style="margin-bottom:5px;">${featChipsHtml || `<span style="color:var(--text-dim);font-size:0.84rem;">No ${escapeHtml(featureMeta.title.toLowerCase())} selected</span>`}</div>
       ${availableFeatures.length > 0 ? `
-        <select onchange="addSelectedFeature('${pKey}', this.value); this.value='';" style="font-size:0.82rem;padding:3px 6px;">
-          <option value="">${escapeHtml(featureMeta.placeholder)}</option>
+        <select ${isFeatAtLimit ? 'disabled' : ''} onchange="addSelectedFeature('${pKey}', this.value); this.value='';" style="font-size:0.82rem;padding:3px 6px;">
+          <option value="">${isFeatAtLimit
+            ? `${escapeHtml(featureMeta.title)} Limit Reached (${selectedFeatIds.length}/${maxFeatureLimit})`
+            : escapeHtml(featureMeta.placeholder)
+          }</option>
           ${availableFeatures.map(ft => `<option value="${ft.id}">${escapeHtml(ft.name)}</option>`).join('')}
         </select>
       ` : ''}
@@ -4374,8 +4464,7 @@ function renderPlayerCharacter(pKey) {
             ? (ABILITIES.find(a => a.key === st.spellAb)?.name || '').toUpperCase()
             : 'Non-Caster';
 
-          const warlockInvocationsTable = [0,1,3,3,3,5,5,6,6,7,7,7,8,8,8,9,9,9,10,10,10];
-          const maxInvocations = warlockInvocationsTable[st.level] || 1;
+          const maxInvocations = getWarlockMaxInvocations(st.level);
           const curInvocations = p.eldritchInvocationsCurrent !== undefined ? p.eldritchInvocationsCurrent : maxInvocations;
 
           const deathSuccess = Number(p.deathSavesSuccess) || 0;
@@ -4543,9 +4632,12 @@ function renderPlayerCharacter(pKey) {
               ${unlockedAuto.map(af => {
                 const maxUses = af.maxUses(st);
                 const curUses = p.featureTrackers?.[af.id] !== undefined ? Number(p.featureTrackers[af.id]) : maxUses;
-                const meta = `${af.subclass || af.charClass} (Lvl ${af.minLevel}+) • Reset: ${af.reset}`;
+                const clickHint = maxUses > 0 ? `CLICK TO USE (Spends 1 use • ${curUses}/${maxUses} left) • ` : '';
+                const meta = `${clickHint}${af.subclass || af.charClass} (Lvl ${af.minLevel}+) • Reset: ${af.reset}`;
                 return `
                   <div class="active-feature-card vital-hover"
+                       style="${maxUses > 0 ? 'cursor:pointer;' : ''}"
+                       onclick="${maxUses > 0 ? `useAutoFeature('${pKey}', '${af.id}', ${maxUses})` : ''}"
                        onmouseenter="showTooltip(event, '${escapeHtml(af.name)}', '${escapeHtml(meta)}', '${escapeHtml(af.desc)}')"
                        onmousemove="moveTooltip(event)"
                        onmouseleave="hideTooltip()">
@@ -4554,7 +4646,7 @@ function renderPlayerCharacter(pKey) {
                       <span style="font-size:0.74rem;color:var(--text-muted);margin-left:6px;">(${escapeHtml(af.reset)})</span>
                     </div>
                     ${maxUses > 0 ? `
-                      <div style="display:flex;align-items:center;gap:6px;">
+                      <div style="display:flex;align-items:center;gap:6px;" onclick="event.stopPropagation()">
                         <span style="font-size:0.75rem;color:var(--text-muted);">Uses:</span>
                         ${renderStepper(`${curUses} / ${maxUses}`,
                           `stepFeatureTracker('${pKey}', '${af.id}', -1, ${maxUses})`,
@@ -4701,15 +4793,15 @@ function performLongRest(pKey) {
   const lu = p.levelUp;
   const maxHp = Math.max(1, Number(lu.maxHp) || 1);
 
-  // D&D 5.5e (2024) Long Rest Reset:
-  p.hpCurrent = maxHp;                         // Restore all Hit Points
-  p.tempHp = 0;                                // Temporary HP expires on a Long Rest
-  p.hitDiceUsed = 0;                           // 2024 Rule: Regain ALL expended Hit Point Dice
-  p.slotsUsed = [0,0,0,0,0,0,0,0,0];           // Restore all Spell Slots
-  p.resourceCurrent = Number(lu.resourceMax) || 0; // Restore Class Resource
-  p.deathSavesSuccess = 0;                     // Clear Death Save successes
-  p.deathSavesFail = 0;                        // Clear Death Save failures
-  p.featureTrackers = {};                      // Reset all subclass & class feature trackers
+  p.hpCurrent = maxHp;
+  p.tempHp = 0;
+  p.hitDiceUsed = 0;
+  p.slotsUsed = [0,0,0,0,0,0,0,0,0];
+  p.resourceCurrent = Number(lu.resourceMax) || 0;
+  p.eldritchInvocationsCurrent = getWarlockMaxInvocations(lu.level);
+  p.deathSavesSuccess = 0;
+  p.deathSavesFail = 0;
+  p.featureTrackers = {};
 
   saveState(`players/${pKey}`, p);
   renderAll();
@@ -4724,13 +4816,73 @@ function removePreparedSpell(pKey, lvl, spellId) {
 
 function addSelectedFeature(pKey, featureId) {
   if (!featureId) return;
-  const list = state.players[pKey].selectedFeatures || [];
+  const p = state.players[pKey];
+  const st = calcCharacterStats(p);
+  const spellMap = Object.fromEntries(getAllSpells().map(s => [s.id, s]));
+  const list = p.selectedFeatures || [];
+
+  const currentClassCount = list.filter(fid => {
+    const ft = spellMap[fid];
+    return ft && Array.isArray(ft.classes) && ft.classes.includes(p.levelUp.charClass);
+  }).length;
+
+  const maxLimit = getClassFeatureLimits(p.levelUp.charClass, st.level);
+  if (currentClassCount >= maxLimit) {
+    alert(`Feature limit reached (${maxLimit} max for Level ${st.level} ${p.levelUp.charClass}).`);
+    return;
+  }
+
   if (!list.includes(featureId)) {
     list.push(featureId);
-    state.players[pKey].selectedFeatures = list;
+    p.selectedFeatures = list;
     saveState(`players/${pKey}/selectedFeatures`, list);
     renderAll();
   }
+}
+
+function useSpecialFeature(pKey, featureId) {
+  const p = state.players[pKey];
+  const st = calcCharacterStats(p);
+  const spellMap = Object.fromEntries(getAllSpells().map(s => [s.id, s]));
+  const ft = spellMap[featureId];
+  if (!ft) return;
+
+  const isInvocation = ft.level === 'Invocation' || p.levelUp.charClass === 'Warlock';
+
+  if (isInvocation) {
+    const maxInv = getWarlockMaxInvocations(st.level);
+    const curInv = p.eldritchInvocationsCurrent !== undefined ? Number(p.eldritchInvocationsCurrent) : maxInv;
+    if (curInv <= 0) {
+      alert('No Eldritch Invocation uses remaining!');
+      return;
+    }
+    p.eldritchInvocationsCurrent = curInv - 1;
+    saveState(`players/${pKey}/eldritchInvocationsCurrent`, p.eldritchInvocationsCurrent);
+  } else {
+    const curRes = Number(p.resourceCurrent) || 0;
+    if (curRes <= 0) {
+      alert(`No ${st.clsInfo.resourceName} uses remaining!`);
+      return;
+    }
+    p.resourceCurrent = curRes - 1;
+    saveState(`players/${pKey}/resourceCurrent`, p.resourceCurrent);
+  }
+
+  renderAll();
+}
+
+function useAutoFeature(pKey, featureId, maxVal) {
+  const p = state.players[pKey];
+  if (!p.featureTrackers) p.featureTrackers = {};
+  const cur = p.featureTrackers[featureId] !== undefined ? Number(p.featureTrackers[featureId]) : maxVal;
+  if (cur <= 0) {
+    alert('No uses remaining for this feature!');
+    return;
+  }
+  const next = cur - 1;
+  p.featureTrackers[featureId] = next;
+  saveState(`players/${pKey}/featureTrackers/${featureId}`, next);
+  renderAll();
 }
 
 function removeSelectedFeature(pKey, featureId) {
@@ -6083,66 +6235,97 @@ function addCustomSpell() {
 }
 
 /* --- PAGE: D&D 5.5e (2024) CLEAR RULES REFERENCE --- */
+const DEFAULT_RULES_HTML = `
+  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(460px, 1fr));gap:16px;">
+    <section class="panel">
+      <div class="panel-title">1. The Core D20 Test (What Die to Roll & What to Add)</div>
+      <p>Almost every action in D&D 5.5e uses a <strong>D20 Test</strong> (Ability Checks, Attack Rolls, and Saving Throws):</p>
+      <ol>
+        <li><strong>Roll 1d20</strong> (the 20-sided die).</li>
+        <li><strong>Add the relevant Ability Modifier</strong> (STR, DEX, CON, INT, WIS, or CHA) listed next to that skill or save on your Character tab.</li>
+        <li><strong>Add your Proficiency Bonus (+2 to +6)</strong> <em>only if</em> your character is proficient in that skill, save, or weapon (double it if you have <strong>Expertise</strong>).</li>
+        <li><strong>Compare to the Target Number:</strong> Armor Class (AC) for attacks, or Difficulty Class (DC) for checks/saves. Equal or higher succeeds!</li>
+      </ol>
+      <p><strong>Advantage & Disadvantage:</strong> Roll <strong>2d20</strong>. With Advantage, keep the <em>higher</em> die; with Disadvantage, keep the <em>lower</em> die. They cancel each other out regardless of how many sources apply.</p>
+      <p><strong>Heroic Inspiration (2024 Rule):</strong> Spend your Heroic Inspiration to reroll <em>any</em> die immediately after rolling it (including a d20 or a damage die).</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">2. Combat & Attack Rolls</div>
+      <p><strong>Turn Order:</strong> Everyone rolls <strong>Initiative</strong> (<code>1d20 + DEX modifier</code>; Surprised creatures roll with Disadvantage). On your turn (6 seconds), you get:</p>
+      <ul>
+        <li><strong>Movement:</strong> Move up to your Speed (usually 30 ft). You can split movement before and after your action.</li>
+        <li><strong>1 Action:</strong> Attack, Magic (cast a spell), Dash (double movement), Disengage (avoid Opportunity Attacks), Dodge (attacks against you have Disadvantage), Hide, Help, or Utilize (use an item).</li>
+        <li><strong>1 Bonus Action:</strong> Only if a spell, class feature (like <em>Rage</em> or <em>Cunning Action</em>), or Light off-hand weapon grants one.</li>
+        <li><strong>1 Reaction (1 per round):</strong> Triggered off-turn (e.g., <em>Opportunity Attack</em> when an enemy leaves your reach, or casting <em>Shield</em> / <em>Counterspell</em>).</li>
+      </ul>
+      <table class="rules-table">
+        <thead><tr><th>Attack Type</th><th>Attack Roll Formula</th><th>Damage Roll Formula</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Melee Weapon</strong></td><td><code>1d20 + STR mod + PB</code></td><td>Weapon Die + STR mod</td></tr>
+          <tr><td><strong>Finesse / Ranged</strong></td><td><code>1d20 + DEX mod + PB</code></td><td>Weapon Die + DEX mod</td></tr>
+          <tr><td><strong>Spell Attack</strong></td><td><code>1d20 + Spell Mod + PB</code></td><td>Listed in Spell (no mod unless stated)</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Critical Hit (Natural 20):</strong> Roll all attack damage dice <strong>twice</strong>, then add your modifier once.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">3. Movement, Cover & 2024 Grappling</div>
+      <ul>
+        <li><strong>Difficult Terrain:</strong> Every 1 foot of movement costs <strong>2 feet</strong> of speed.</li>
+        <li><strong>Standing from Prone:</strong> Costs <strong>half</strong> your total Speed. Melee attacks within 5 ft against a Prone target have Advantage; ranged attacks have Disadvantage.</li>
+        <li><strong>Cover:</strong> Half Cover gives <strong>+2 AC & DEX saves</strong>; Three-Quarters Cover gives <strong>+5 AC & DEX saves</strong>; Total Cover cannot be targeted directly.</li>
+        <li><strong>Grapple & Shove (2024 Rule):</strong> Instead of an Athletics contest, replace one Unarmed Strike with a Grapple or Shove—the target must pass a <strong>STR or DEX save</strong> (<code>DC 8 + STR mod + PB</code>).</li>
+        <li><strong>Drinking a Healing Potion (2024 Rule):</strong> Drinking or administering a Potion of Healing takes a <strong>Bonus Action</strong>!</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">4. Spellcasting & Resting (2024 Rules)</div>
+      <ul>
+        <li><strong>One Spell Slot per Turn (2024 Rule):</strong> On a single turn, you can expend <strong>only one spell slot</strong> to cast a spell (e.g., you cannot cast two slotted spells with Action + Bonus Action, though you can pair a slotted spell with a Cantrip or free racial/feat spell).</li>
+        <li><strong>Spell Save DC:</strong> When a spell forces an enemy to save, they roll <code>1d20 + their Save</code> against your <strong>Spell Save DC</strong> (<code>8 + PB + Spellcasting Mod</code>).</li>
+        <li><strong>Concentration:</strong> You can concentrate on only <strong>one</strong> Concentration spell at a time. When you take damage, roll a <strong>Constitution Save</strong> (<code>DC 10</code> or <code>half the damage taken</code>, whichever is higher) to maintain it.</li>
+        <li><strong>Short Rest (1 hour):</strong> Spend Hit Dice (roll <code>Hit Die + CON mod</code> per die spent) to heal. Warlocks, Monks, and Fighters recover key resources.</li>
+        <li><strong>Long Rest (8 hours):</strong> Restore all lost Hit Points, all expended Spell Slots, and regain spent Hit Dice (up to all spent dice in 2024).</li>
+        <li><strong>2024 Exhaustion:</strong> Each level of Exhaustion (1–6) subtracts <strong>−2 per level</strong> from all D20 Tests and reduces Speed by <strong>5 ft per level</strong>. Death occurs at Level 6.</li>
+      </ul>
+    </section>
+  </div>
+`;
+
 function renderRulesPage() {
+  const content = (typeof state.rulesHtml === 'string' && state.rulesHtml.trim())
+    ? state.rulesHtml
+    : DEFAULT_RULES_HTML;
+
   return `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(460px, 1fr));gap:16px;">
-      <section class="panel">
-        <div class="panel-title">1. The Core D20 Test (What Die to Roll & What to Add)</div>
-        <p>Almost every action in D&D 5.5e uses a <strong>D20 Test</strong> (Ability Checks, Attack Rolls, and Saving Throws):</p>
-        <ol>
-          <li><strong>Roll 1d20</strong> (the 20-sided die).</li>
-          <li><strong>Add the relevant Ability Modifier</strong> (STR, DEX, CON, INT, WIS, or CHA) listed next to that skill or save on your Character tab.</li>
-          <li><strong>Add your Proficiency Bonus (+2 to +6)</strong> <em>only if</em> your character is proficient in that skill, save, or weapon (double it if you have <strong>Expertise</strong>).</li>
-          <li><strong>Compare to the Target Number:</strong> Armor Class (AC) for attacks, or Difficulty Class (DC) for checks/saves. Equal or higher succeeds!</li>
-        </ol>
-        <p><strong>Advantage & Disadvantage:</strong> Roll <strong>2d20</strong>. With Advantage, keep the <em>higher</em> die; with Disadvantage, keep the <em>lower</em> die. They cancel each other out regardless of how many sources apply.</p>
-        <p><strong>Heroic Inspiration (2024 Rule):</strong> Spend your Heroic Inspiration to reroll <em>any</em> die immediately after rolling it (including a d20 or a damage die).</p>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">2. Combat & Attack Rolls</div>
-        <p><strong>Turn Order:</strong> Everyone rolls <strong>Initiative</strong> (<code>1d20 + DEX modifier</code>; Surprised creatures roll with Disadvantage). On your turn (6 seconds), you get:</p>
-        <ul>
-          <li><strong>Movement:</strong> Move up to your Speed (usually 30 ft). You can split movement before and after your action.</li>
-          <li><strong>1 Action:</strong> Attack, Magic (cast a spell), Dash (double movement), Disengage (avoid Opportunity Attacks), Dodge (attacks against you have Disadvantage), Hide, Help, or Utilize (use an item).</li>
-          <li><strong>1 Bonus Action:</strong> Only if a spell, class feature (like <em>Rage</em> or <em>Cunning Action</em>), or Light off-hand weapon grants one.</li>
-          <li><strong>1 Reaction (1 per round):</strong> Triggered off-turn (e.g., <em>Opportunity Attack</em> when an enemy leaves your reach, or casting <em>Shield</em> / <em>Counterspell</em>).</li>
-        </ul>
-        <table class="rules-table">
-          <thead><tr><th>Attack Type</th><th>Attack Roll Formula</th><th>Damage Roll Formula</th></tr></thead>
-          <tbody>
-            <tr><td><strong>Melee Weapon</strong></td><td><code>1d20 + STR mod + PB</code></td><td>Weapon Die + STR mod</td></tr>
-            <tr><td><strong>Finesse / Ranged</strong></td><td><code>1d20 + DEX mod + PB</code></td><td>Weapon Die + DEX mod</td></tr>
-            <tr><td><strong>Spell Attack</strong></td><td><code>1d20 + Spell Mod + PB</code></td><td>Listed in Spell (no mod unless stated)</td></tr>
-          </tbody>
-        </table>
-        <p><strong>Critical Hit (Natural 20):</strong> Roll all attack damage dice <strong>twice</strong>, then add your modifier once.</p>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">3. Movement, Cover & 2024 Grappling</div>
-        <ul>
-          <li><strong>Difficult Terrain:</strong> Every 1 foot of movement costs <strong>2 feet</strong> of speed.</li>
-          <li><strong>Standing from Prone:</strong> Costs <strong>half</strong> your total Speed. Melee attacks within 5 ft against a Prone target have Advantage; ranged attacks have Disadvantage.</li>
-          <li><strong>Cover:</strong> Half Cover gives <strong>+2 AC & DEX saves</strong>; Three-Quarters Cover gives <strong>+5 AC & DEX saves</strong>; Total Cover cannot be targeted directly.</li>
-          <li><strong>Grapple & Shove (2024 Rule):</strong> Instead of an Athletics contest, replace one Unarmed Strike with a Grapple or Shove—the target must pass a <strong>STR or DEX save</strong> (<code>DC 8 + STR mod + PB</code>).</li>
-          <li><strong>Drinking a Healing Potion (2024 Rule):</strong> Drinking or administering a Potion of Healing takes a <strong>Bonus Action</strong>!</li>
-        </ul>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">4. Spellcasting & Resting (2024 Rules)</div>
-        <ul>
-          <li><strong>One Spell Slot per Turn (2024 Rule):</strong> On a single turn, you can expend <strong>only one spell slot</strong> to cast a spell (e.g., you cannot cast two slotted spells with Action + Bonus Action, though you can pair a slotted spell with a Cantrip or free racial/feat spell).</li>
-          <li><strong>Spell Save DC:</strong> When a spell forces an enemy to save, they roll <code>1d20 + their Save</code> against your <strong>Spell Save DC</strong> (<code>8 + PB + Spellcasting Mod</code>).</li>
-          <li><strong>Concentration:</strong> You can concentrate on only <strong>one</strong> Concentration spell at a time. When you take damage, roll a <strong>Constitution Save</strong> (<code>DC 10</code> or <code>half the damage taken</code>, whichever is higher) to maintain it.</li>
-          <li><strong>Short Rest (1 hour):</strong> Spend Hit Dice (roll <code>Hit Die + CON mod</code> per die spent) to heal. Warlocks, Monks, and Fighters recover key resources.</li>
-          <li><strong>Long Rest (8 hours):</strong> Restore all lost Hit Points, all expended Spell Slots, and regain spent Hit Dice (up to all spent dice in 2024).</li>
-          <li><strong>2024 Exhaustion:</strong> Each level of Exhaustion (1–6) subtracts <strong>−2 per level</strong> from all D20 Tests and reduces Speed by <strong>5 ft per level</strong>. Death occurs at Level 6.</li>
-        </ul>
-      </section>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:0.86rem;color:var(--text-muted);">
+        Click any rule text below to edit directly (Ctrl+B for Bold, Ctrl+I for Italic). Changes auto-save when you click outside.
+      </span>
+      <button type="button" class="btn btn-sm" onclick="resetRulesContent()">Reset Default Rules</button>
     </div>
+    <div id="rules-editable-root"
+         contenteditable="true"
+         style="outline:none;"
+         onkeydown="handleJournalRichKey(event)"
+         onblur="saveRulesContent(this.innerHTML)">${content}</div>
   `;
+}
+
+function saveRulesContent(html) {
+  if (state.rulesHtml === html) return;
+  state.rulesHtml = html;
+  saveState('rulesHtml', html);
+}
+
+function resetRulesContent() {
+  if (!confirm('Reset the Rules tab back to the default D&D 5.5e reference text?')) return;
+  state.rulesHtml = DEFAULT_RULES_HTML;
+  saveState('rulesHtml', DEFAULT_RULES_HTML);
+  renderAll();
 }
 
 /* --- PAGE: HISTORY OF THE VALLEY (EDITABLE TIMELINE) --- */
