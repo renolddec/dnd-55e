@@ -700,6 +700,18 @@
       padding: 0 5px;
       border-radius: 3px;
     }
+    .feature-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 6px;
+    }
+    .feature-grid-2 .active-feature-card {
+      margin-bottom: 0;
+      padding: 4px 7px;
+      gap: 4px;
+      min-width: 0;
+    }
+    @media (max-width: 520px) { .feature-grid-2 { grid-template-columns: 1fr; } }
     .active-feature-card {
       background: rgba(16, 13, 20, 0.82);
       border: 1px solid var(--border-dim);
@@ -862,9 +874,12 @@
       border-radius: 7px;
       padding: 12px;
       display: flex;
-      gap: 12px;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
     }
+    .inv-card > div { width: 100%; min-width: 0; }
+    .inv-card > div:first-child { width: auto; display: flex; flex-direction: column; align-items: center; }
     .inv-card.equipped {
       border-color: var(--gold-bright);
       box-shadow: 0 0 12px rgba(224, 184, 104, 0.15);
@@ -1195,6 +1210,7 @@
       background: rgba(16, 13, 20, 0.88) !important;
       border-color: var(--border-gold) !important;
     }
+    textarea.tl-autosize { width: 100%; resize: none; overflow: hidden; min-height: 2.2em; line-height: 1.4; }
     .timeline-track {
       position: relative;
       margin-left: 14px;
@@ -1313,7 +1329,8 @@
       background: var(--bg-input);
       border: 1px solid var(--border-dim);
       border-radius: 7px;
-      padding: 8px 14px 8px 8px;
+      padding: 8px 12px 8px 8px;
+      max-width: 210px;
       cursor: grab;
       transition: border-color 0.15s, background 0.15s, transform 0.15s;
     }
@@ -1347,9 +1364,16 @@
     .char-compact-name {
       font-family: var(--font-heading);
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.92rem;
+      line-height: 1.15;
       color: var(--text-main);
+      white-space: normal;
+      overflow-wrap: break-word;
+      min-width: 0;
+      cursor: text;
     }
+    .char-compact-name:hover { color: var(--gold-bright); text-decoration: underline dotted; }
+    .char-name-input { width: 100%; min-width: 90px; padding: 2px 5px; font-size: 0.9rem; }
     .char-rich-editor {
       background: var(--bg-input);
       color: var(--text-main);
@@ -3359,6 +3383,7 @@ const DEFAULT_STATE = {
   meta: {
     journalTitle: 'Wayfarer’s Chronicle & Quest Ledger',
     historyTitle: 'History of the Valley',
+    mapMainName: 'Map of the Valley',
     labels: {
       p1: 'Player 1',
       p2: 'Player 2',
@@ -3420,6 +3445,7 @@ const DEFAULT_STATE = {
   ],
   map: {
     image: '',
+    extra: [],
     pins: [
       { id: 'pin_1', x: 48, y: 46, title: 'Oakhaven Abbey', desc: 'Starting camp and ruined monastery.' }
     ]
@@ -3463,6 +3489,8 @@ let uiState = {
   journalFilter: 'All',
   selectedCharacterId: null,
   editingCharacterId: null,
+  renamingCharId: null,
+  statusMenuIdx: null,
   showAddCharacterForm: false,
   draggedCharacterId: null,
   historyEraFilter: 'All',
@@ -3471,6 +3499,7 @@ let uiState = {
   spellClassFilter: 'All',
   spellLevelFilter: 'All',
   spellSchoolFilter: 'All',
+  activeMapId: 'main',
   mapZoom: 1,
   mapPanX: 0,
   mapPanY: 0,
@@ -3535,6 +3564,21 @@ function normalizePlayer(p, fallback) {
   return merged;
 }
 
+function normalizeMap(raw) {
+  const m = (raw && typeof raw === 'object') ? raw : {};
+  const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+  return {
+    image: typeof m.image === 'string' ? m.image : '',
+    pins: toArr(m.pins),
+    extra: toArr(m.extra).map(x => ({
+      id: x?.id || ('map_' + Date.now() + Math.random()),
+      name: x?.name || 'New Map',
+      image: typeof x?.image === 'string' ? x.image : '',
+      pins: toArr(x?.pins)
+    }))
+  };
+}
+
 function normalizeHistory(raw) {
   const eras = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
   return eras.map(era => {
@@ -3546,29 +3590,37 @@ function normalizeHistory(raw) {
       desc: era?.desc ?? '',
       years: years.map(yr => {
         const events = Array.isArray(yr?.events) ? yr.events : (yr?.events && typeof yr?.events === 'object' ? Object.values(yr.events) : []);
+        // Each year holds exactly ONE event: just a description. Legacy titles / extra events are folded into it.
+        const parts = events.map(ev => {
+          const t = (ev?.title ?? '').trim();
+          const d = (ev?.desc ?? '').trim();
+          const title = (t && t !== 'Untitled Event') ? t : '';
+          if (title && d) return `${title} — ${d}`;
+          return title || d;
+        }).filter(Boolean);
         return {
           id: yr?.id || ('yr_' + Date.now() + Math.random()),
           label: yr?.label ?? 'Year ?',
           note: yr?.note ?? '',
-          image: yr?.image ?? '',
-          events: events.map(ev => ({
-            id: ev?.id || ('ev_' + Date.now() + Math.random()),
-            title: ev?.title ?? 'Untitled Event',
-            tag: ev?.tag ?? '',
-            desc: ev?.desc ?? ''
-          }))
+          events: [{
+            id: events[0]?.id || ('ev_' + Date.now() + Math.random()),
+            title: '',
+            tag: '',
+            desc: parts.join('\n\n')
+          }]
         };
       })
     };
   });
 }
 
+const DEFAULT_CHRONICLE_URL = 'https://drive.google.com/file/d/1oXuUFUYe4WLSXpxtZ0s6AAzFLMuxNOIh/view?usp=drive_link';
+
 function normalizeChronicle(raw) {
-  if (typeof raw === 'string') return { pdfUrl: raw };
-  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-    return { pdfUrl: typeof raw.pdfUrl === 'string' ? raw.pdfUrl : '' };
-  }
-  return { pdfUrl: '' };
+  let url = '';
+  if (typeof raw === 'string') url = raw;
+  else if (raw && typeof raw === 'object' && !Array.isArray(raw) && typeof raw.pdfUrl === 'string') url = raw.pdfUrl;
+  return { pdfUrl: url.trim() || DEFAULT_CHRONICLE_URL };
 }
 
 function normalizeClock(raw) {
@@ -3601,6 +3653,7 @@ function loadLocalCacheIntoState() {
       state.players.p1 = normalizePlayer(parsed.players?.p1, DEFAULT_STATE.players.p1);
       state.players.p2 = normalizePlayer(parsed.players?.p2, DEFAULT_STATE.players.p2);
       state.history = normalizeHistory(state.history);
+      state.map = normalizeMap(state.map);
       state.chronicle = normalizeChronicle(state.chronicle);
       state.partyInventory = typeof state.partyInventory === 'string' ? state.partyInventory : '';
       state.rulesHtml = typeof state.rulesHtml === 'string' ? state.rulesHtml : '';
@@ -3703,7 +3756,7 @@ function startDatabaseSync(user) {
     state.players.p2 = normalizePlayer(val.players?.p2, DEFAULT_STATE.players.p2);
     state.journal = Array.isArray(val.journal) ? val.journal : Object.values(val.journal || {});
     state.customSpells = Array.isArray(val.customSpells) ? val.customSpells : Object.values(val.customSpells || {});
-    state.map.pins = Array.isArray(val.map?.pins) ? val.map.pins : Object.values(val.map?.pins || {});
+    state.map = normalizeMap(val.map);
     state.history = normalizeHistory(val.history);
     state.chronicle = normalizeChronicle(val.chronicle);
     state.partyInventory = typeof val.partyInventory === 'string' ? val.partyInventory : '';
@@ -4180,6 +4233,21 @@ function renderNavigation() {
         </button>
       `).join('')}
     `;
+  } else if (uiState.activePrimary === 'map') {
+    state.map = normalizeMap(state.map);
+    const tabs = [{ id: 'main', name: state.meta.mapMainName || 'Map of the Valley' }, ...state.map.extra];
+    sub.style.display = 'flex';
+    sub.innerHTML = `
+      <span class="subnav-label">Maps:</span>
+      ${tabs.map(t => `
+        <button class="subtab-btn ${uiState.activeMapId === t.id ? 'active' : ''}" onclick="selectMapTab('${t.id}')">
+          <span>${escapeHtml(t.name)}</span>
+          <span class="rename-icon" title="Rename map" onclick="renameMapTab(event, '${t.id}')">✎</span>
+          ${t.id !== 'main' ? `<span class="rename-icon" title="Delete map" onclick="deleteMapTab(event, '${t.id}')">×</span>` : ''}
+        </button>
+      `).join('')}
+      <button class="subtab-btn" onclick="addMapTab()" title="Add another map">+ Add Map</button>
+    `;
   } else {
     sub.style.display = 'none';
   }
@@ -4433,10 +4501,39 @@ function renderPlayerCharacter(pKey) {
     `;
   }).join('');
 
+  let featTrackerHtml = '';
+  if (lu.charClass === 'Warlock') {
+    const maxInv = getWarlockMaxInvocations(st.level);
+    const curInv = p.eldritchInvocationsCurrent !== undefined ? Number(p.eldritchInvocationsCurrent) : maxInv;
+    featTrackerHtml = `
+      <div style="display:flex;align-items:center;gap:6px;" class="vital-hover"
+           onmouseenter="showTooltip(event, 'Eldritch Invocations', 'Warlock Class Feature', 'Secret occult talents granted by your patron. Clicking an invocation chip below spends 1 use. Your Warlock level allows you to know up to ${maxInv} invocations.')"
+           onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+        <span style="font-size:0.75rem;color:var(--text-muted);">Uses:</span>
+        ${renderStepper(`${curInv} / ${maxInv}`,
+          `stepPlayerField('${pKey}', 'eldritchInvocationsCurrent', -1, 0, ${maxInv})`,
+          `stepPlayerField('${pKey}', 'eldritchInvocationsCurrent', 1, 0, ${maxInv})`
+        )}
+      </div>`;
+  } else if (availableFeatures.length > 0) {
+    const resHelp = RESOURCE_EXPLANATIONS_55[lu.charClass] || 'Your class-specific resource pool. Clicking a feature chip below spends 1 use.';
+    featTrackerHtml = `
+      <div style="display:flex;align-items:center;gap:6px;" class="vital-hover"
+           onmouseenter="showTooltip(event, '${escapeHtml(st.clsInfo.resourceName)}', '${escapeHtml(lu.charClass)} Class Feature', '${escapeHtml(resHelp)}')"
+           onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+        <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(st.clsInfo.resourceName)}:</span>
+        ${renderStepper(`${p.resourceCurrent} / ${lu.resourceMax}`,
+          `stepPlayerField('${pKey}', 'resourceCurrent', -1, 0, ${lu.resourceMax})`,
+          `stepPlayerField('${pKey}', 'resourceCurrent', 1, 0, ${lu.resourceMax})`
+        )}
+      </div>`;
+  }
+
   spellsSectionHtml += `
     <div class="spell-lvl-box" style="border-color:var(--border-gold);">
-      <div class="spell-lvl-header">
+      <div class="spell-lvl-header" style="flex-wrap:wrap;gap:6px;">
         <span>${escapeHtml(featureMeta.title)} — ${selectedFeatIds.length} / ${maxFeatureLimit}</span>
+        ${featTrackerHtml}
       </div>
       <div style="margin-bottom:5px;">${featChipsHtml || `<span style="color:var(--text-dim);font-size:0.84rem;">No ${escapeHtml(featureMeta.title.toLowerCase())} selected</span>`}</div>
       ${availableFeatures.length > 0 ? `
@@ -4650,6 +4747,7 @@ function renderPlayerCharacter(pKey) {
             <!-- Class Resource, Warlock Invocations & Death Saves Bar -->
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--bg-input);border:1px solid var(--border-dim);border-radius:6px;padding:6px 10px;margin-bottom:10px;">
               <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+                ${(lu.charClass !== 'Warlock' && availableFeatures.length === 0) ? `
                 <div class="vital-hover" style="padding:2px 4px;border-radius:4px;"
                      onmouseenter="showTooltip(event, '${escapeHtml(st.clsInfo.resourceName)}', '${escapeHtml(lu.charClass)} Class Feature', '${escapeHtml(classResHelp)}')"
                      onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
@@ -4659,17 +4757,6 @@ function renderPlayerCharacter(pKey) {
                     `stepPlayerField('${pKey}', 'resourceCurrent', 1, 0, ${lu.resourceMax})`
                   )}
                 </div>
-
-                ${lu.charClass === 'Warlock' ? `
-                  <div class="vital-hover" style="padding:2px 4px;border-radius:4px;"
-                       onmouseenter="showTooltip(event, 'Eldritch Invocations', 'Warlock Class Feature', 'Secret occult talents granted by your patron (such as Agonizing Blast or Devil’s Sight). Your Warlock level allows you to know up to ${maxInvocations} invocations.')"
-                       onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
-                    <span class="field-label" style="margin:0;">Eldritch Invocations</span>
-                    ${renderStepper(`${curInvocations} / ${maxInvocations}`,
-                      `stepPlayerField('${pKey}', 'eldritchInvocationsCurrent', -1, 0, ${maxInvocations})`,
-                      `stepPlayerField('${pKey}', 'eldritchInvocationsCurrent', 1, 0, ${maxInvocations})`
-                    )}
-                  </div>
                 ` : ''}
               </div>
 
@@ -4723,7 +4810,7 @@ function renderPlayerCharacter(pKey) {
               <span>${escapeHtml(lu.subclass)} & Class Features</span>
               <span style="font-size:0.72rem;color:var(--text-muted);">Level ${st.level} Unlocked</span>
             </div>
-            <div style="margin-bottom:10px;">
+            <div class="feature-grid-2" style="margin-bottom:10px;">
               ${unlockedAuto.map(af => {
                 const maxUses = af.maxUses(st);
                 const curUses = p.featureTrackers?.[af.id] !== undefined ? Number(p.featureTrackers[af.id]) : maxUses;
@@ -4736,9 +4823,9 @@ function renderPlayerCharacter(pKey) {
                        onmouseenter="showTooltip(event, '${escapeHtml(af.name)}', '${escapeHtml(meta)}', '${escapeHtml(af.desc)}')"
                        onmousemove="moveTooltip(event)"
                        onmouseleave="hideTooltip()">
-                    <div>
-                      <strong style="color:var(--gold-bright);">✦ ${escapeHtml(af.name)}</strong>
-                      <span style="font-size:0.74rem;color:var(--text-muted);margin-left:6px;">(${escapeHtml(af.reset)})</span>
+                    <div style="min-width:0;line-height:1.2;">
+                      <strong style="color:var(--gold-bright);font-size:0.86rem;">✦ ${escapeHtml(af.name)}</strong>
+                      <span style="font-size:0.7rem;color:var(--text-muted);margin-left:4px;">(${escapeHtml(af.reset)})</span>
                     </div>
                     ${maxUses > 0 ? `
                       <div style="display:flex;align-items:center;gap:6px;" onclick="event.stopPropagation()">
@@ -5986,13 +6073,14 @@ function renderJournalPage() {
                        onchange="updateQuestField(${realIdx}, 'giver', this.value)" />
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
-                <span class="wax-seal ${sealCls}">${escapeHtml(q.status)}</span>
-                <select style="width:auto;padding:3px 6px;font-size:0.82rem;"
-                        onchange="updateQuestStatus(${realIdx}, this.value)">
-                  <option value="In Progress" ${q.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
-                  <option value="Completed" ${q.status === 'Completed' ? 'selected' : ''}>Completed</option>
-                  <option value="Failed" ${q.status === 'Failed' ? 'selected' : ''}>Failed</option>
-                </select>
+                ${uiState.statusMenuIdx === realIdx
+                  ? ['In Progress', 'Completed', 'Failed'].map(opt => {
+                      const oc = opt === 'Completed' ? 'seal-completed' : (opt === 'Failed' ? 'seal-failed' : 'seal-progress');
+                      return `<span class="wax-seal ${oc}" style="cursor:pointer;${opt === q.status ? '' : 'opacity:0.75;'}" title="Set status: ${opt}"
+                                    onclick="updateQuestStatus(${realIdx}, '${opt}')">${opt}</span>`;
+                    }).join('')
+                  : `<span class="wax-seal ${sealCls}" style="cursor:pointer;" title="Click to change status"
+                           onclick="uiState.statusMenuIdx = ${realIdx}; renderAll();">${escapeHtml(q.status)}</span>`}
                 <button class="btn btn-sm btn-crimson" onclick="deleteQuest(${realIdx})">Tear Out</button>
               </div>
             </div>
@@ -6052,6 +6140,7 @@ function updateQuestField(idx, field, value) {
 function updateQuestStatus(idx, status) {
   if (idx < 0) return;
   state.journal[idx].status = status;
+  uiState.statusMenuIdx = null;
   saveState(`journal/${idx}/status`, status);
   renderAll();
 }
@@ -6064,8 +6153,73 @@ function deleteQuest(idx) {
 }
 
 /* --- PAGE: HIGH-RESOLUTION INTERACTIVE MAP WITH MOVABLE RED PINS --- */
+function getActiveMapData() {
+  state.map = normalizeMap(state.map);
+  if (uiState.activeMapId && uiState.activeMapId !== 'main') {
+    const m = state.map.extra.find(x => x.id === uiState.activeMapId);
+    if (m) return m;
+    uiState.activeMapId = 'main';
+  }
+  return state.map;
+}
+
+function saveActiveMap(field) {
+  if (uiState.activeMapId === 'main') saveState('map/' + field, state.map[field]);
+  else saveState('map/extra', state.map.extra);
+}
+
+function selectMapTab(id) {
+  uiState.activeMapId = id;
+  uiState.selectedPinId = null;
+  uiState.mapZoom = 1; uiState.mapPanX = 0; uiState.mapPanY = 0;
+  renderAll();
+}
+
+function addMapTab() {
+  const name = prompt('Name of the new map:', 'New Map');
+  if (!name || !name.trim()) return;
+  state.map = normalizeMap(state.map);
+  const m = { id: 'map_' + Date.now(), name: name.trim(), image: '', pins: [] };
+  state.map.extra.push(m);
+  saveState('map/extra', state.map.extra);
+  selectMapTab(m.id);
+}
+
+function renameMapTab(event, id) {
+  event.stopPropagation();
+  if (id === 'main') {
+    const cur = state.meta.mapMainName || 'Map of the Valley';
+    const next = prompt('Enter new map name:', cur);
+    if (next && next.trim()) {
+      state.meta.mapMainName = next.trim();
+      saveState('meta/mapMainName', state.meta.mapMainName);
+      renderAll();
+    }
+    return;
+  }
+  const m = state.map.extra.find(x => x.id === id);
+  if (!m) return;
+  const next = prompt('Enter new map name:', m.name);
+  if (next && next.trim()) {
+    m.name = next.trim();
+    saveState('map/extra', state.map.extra);
+    renderAll();
+  }
+}
+
+function deleteMapTab(event, id) {
+  event.stopPropagation();
+  const m = state.map.extra.find(x => x.id === id);
+  if (!m) return;
+  if (!confirm(`Delete the map "${m.name}" with all its pins?`)) return;
+  state.map.extra = state.map.extra.filter(x => x.id !== id);
+  saveState('map/extra', state.map.extra);
+  selectMapTab('main');
+}
+
 function renderMapPage() {
-  const pins = state.map.pins || [];
+  const activeMap = getActiveMapData();
+  const pins = activeMap.pins || [];
   const selectedPin = pins.find(p => p.id === uiState.selectedPinId);
 
   return `
@@ -6075,7 +6229,7 @@ function renderMapPage() {
           <label class="btn btn-sm" style="cursor:pointer;">
             Upload High-Res Map
             <input type="file" accept="image/*" style="display:none;"
-                   onchange="handleImageUpload(event, 2000, (url) => { state.map.image = url; saveState('map/image', url); renderAll(); })" />
+                   onchange="handleImageUpload(event, 2000, (url) => { getActiveMapData().image = url; saveActiveMap('image'); renderAll(); })" />
           </label>
           <button class="btn btn-sm btn-crimson" onclick="addMapPin()">+ Drop Red Pin</button>
           <div style="display:inline-flex;align-items:center;gap:4px;">
@@ -6107,8 +6261,8 @@ function renderMapPage() {
            onmousedown="startMapPan(event)">
         <div class="map-canvas-layer" id="map-canvas-layer"
              style="transform: translate(${uiState.mapPanX}px, ${uiState.mapPanY}px) scale(${uiState.mapZoom});">
-          ${state.map.image
-            ? `<img class="map-img" id="map-img-el" src="${state.map.image}" alt="Campaign Map" />`
+          ${activeMap.image
+            ? `<img class="map-img" id="map-img-el" src="${activeMap.image}" alt="Campaign Map" />`
             : `<div style="width:1200px;height:750px;background:radial-gradient(circle,#261e30,#110d17);display:flex;align-items:center;justify-content:center;color:var(--gold-mid);font-family:var(--font-heading);font-size:1.2rem;border:1px dashed var(--border-gold);">
                  Upload a High-Resolution Map File Above (or Drop Pins Here)
                </div>`
@@ -6178,7 +6332,7 @@ window.addEventListener('mousemove', (event) => {
     const rect = layer.getBoundingClientRect();
     const xPct = Math.max(1, Math.min(99, ((event.clientX - rect.left) / rect.width) * 100));
     const yPct = Math.max(1, Math.min(99, ((event.clientY - rect.top) / rect.height) * 100));
-    const pin = (state.map.pins || []).find(p => p.id === uiState.draggingPinId);
+    const pin = (getActiveMapData().pins || []).find(p => p.id === uiState.draggingPinId);
     if (pin) {
       pin.x = +xPct.toFixed(2);
       pin.y = +yPct.toFixed(2);
@@ -6197,7 +6351,7 @@ window.addEventListener('mousemove', (event) => {
 window.addEventListener('mouseup', () => {
   if (uiState.draggingPinId) {
     uiState.draggingPinId = null;
-    saveState('map/pins', state.map.pins);
+    saveActiveMap('pins');
     renderAll();
   }
   isPanningMap = false;
@@ -6211,25 +6365,26 @@ function addMapPin() {
     title: 'New Landmark',
     desc: ''
   };
-  state.map.pins.push(newPin);
+  getActiveMapData().pins.push(newPin);
   uiState.selectedPinId = newPin.id;
-  saveState('map/pins', state.map.pins);
+  saveActiveMap('pins');
   renderAll();
 }
 
 function updatePinField(pinId, field, value) {
-  const pin = state.map.pins.find(p => p.id === pinId);
+  const pin = getActiveMapData().pins.find(p => p.id === pinId);
   if (pin) {
     pin[field] = value;
-    saveState('map/pins', state.map.pins);
+    saveActiveMap('pins');
     renderAll();
   }
 }
 
 function deleteMapPin(pinId) {
-  state.map.pins = state.map.pins.filter(p => p.id !== pinId);
+  const am = getActiveMapData();
+  am.pins = am.pins.filter(p => p.id !== pinId);
   if (uiState.selectedPinId === pinId) uiState.selectedPinId = null;
-  saveState('map/pins', state.map.pins);
+  saveActiveMap('pins');
   renderAll();
 }
 
@@ -6533,30 +6688,12 @@ function renderHistoryPage() {
 
         const eventsHtml = matchingEvents.map((ev) => {
           const evIdx = yr.events.findIndex(item => item.id === ev.id);
-          const descRows = Math.max(2, (ev.desc || '').split('\n').length);
-
           return `
             <div class="timeline-event-card">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                <input type="text" class="tl-inline-input tl-event-title"
-                       value="${escapeHtml(ev.title)}"
-                       placeholder="Event Title..."
-                       title="Click to edit event title"
-                       onchange="updateHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx}, 'title', this.value)" />
-                <input type="text" class="tl-inline-input tl-event-tag"
-                       value="${escapeHtml(ev.tag || '')}"
-                       placeholder="Month / Day / Tag..."
-                       title="Click to edit date or category tag"
-                       onchange="updateHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx}, 'tag', this.value)" />
-                <div style="display:inline-flex;gap:4px;">
-                  <button class="btn btn-sm" title="Move Event Up" onclick="moveHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx}, -1)">↑</button>
-                  <button class="btn btn-sm" title="Move Event Down" onclick="moveHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx}, 1)">↓</button>
-                  <button class="btn btn-sm btn-crimson" title="Delete Event" onclick="deleteHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx})">×</button>
-                </div>
-              </div>
-              <textarea class="tl-inline-textarea" rows="${descRows}"
+              <textarea class="tl-inline-textarea tl-autosize" rows="1"
                         placeholder="Describe what transpired in the Valley..."
                         title="Click to edit event description"
+                        oninput="autosizeTextarea(this)"
                         onchange="updateHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx}, 'desc', this.value)">${escapeHtml(ev.desc)}</textarea>
             </div>
           `;
@@ -6579,41 +6716,14 @@ function renderHistoryPage() {
                        onchange="updateHistoryYear(${eraIdx}, ${yrIdx}, 'note', this.value)" />
               </div>
               <div style="display:inline-flex;gap:4px;">
-                <button class="btn btn-sm" onclick="uiState.openNewEventYearId = (uiState.openNewEventYearId === '${yr.id}' ? null : '${yr.id}'); renderAll();">
-                  ${uiState.openNewEventYearId === yr.id ? '✕ Cancel' : '+ New Event'}
-                </button>
                 <button class="btn btn-sm" title="Move Year Earlier" onclick="moveHistoryYear(${eraIdx}, ${yrIdx}, -1)">↑ Year</button>
                 <button class="btn btn-sm" title="Move Year Later" onclick="moveHistoryYear(${eraIdx}, ${yrIdx}, 1)">↓ Year</button>
                 <button class="btn btn-sm btn-crimson" title="Delete Year & Its Events" onclick="deleteHistoryYear(${eraIdx}, ${yrIdx})">Delete Year</button>
               </div>
             </div>
 
-            <div style="margin:6px 0 8px 10px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;">
-              <label class="btn btn-sm" style="cursor:pointer;">
-                🖼 ${yr.image ? 'Change Year Image' : 'Embed Picture'}
-                <input type="file" accept="image/*" style="display:none;"
-                       onchange="handleImageUpload(event, 720, (url) => { state.history[${eraIdx}].years[${yrIdx}].image = url; saveState('history/${eraIdx}/years/${yrIdx}/image', url); renderAll(); })" />
-              </label>
-              ${yr.image ? `
-                <div style="position:relative;display:inline-block;">
-                  <img src="${yr.image}" style="max-width:340px;max-height:240px;border-radius:6px;border:1px solid var(--border-gold);display:block;" alt="${escapeHtml(yr.label)}" />
-                  <button type="button" class="btn btn-sm btn-crimson" style="position:absolute;top:4px;right:4px;padding:1px 6px;"
-                          onclick="state.history[${eraIdx}].years[${yrIdx}].image = ''; saveState('history/${eraIdx}/years/${yrIdx}/image', ''); renderAll();">×</button>
-                </div>
-              ` : ''}
-            </div>
-
             ${eventsHtml}
 
-            ${uiState.openNewEventYearId === yr.id ? `
-              <!-- Add Event to This Year -->
-              <div style="margin:8px 0 0 10px;padding:7px 10px;background:rgba(16,13,20,0.45);border:1px dashed var(--border-dim);border-radius:6px;display:grid;grid-template-columns:1.4fr 0.9fr 2fr auto;gap:6px;align-items:center;">
-                <input type="text" id="new-ev-title-${eraIdx}-${yrIdx}" placeholder="+ Event title in ${escapeHtml(yr.label)}..." style="font-size:0.88rem;padding:4px 7px;" />
-                <input type="text" id="new-ev-tag-${eraIdx}-${yrIdx}" placeholder="Date / Tag (optional)" style="font-size:0.88rem;padding:4px 7px;" />
-                <input type="text" id="new-ev-desc-${eraIdx}-${yrIdx}" placeholder="Event details..." style="font-size:0.88rem;padding:4px 7px;" />
-                <button class="btn btn-sm" onclick="addHistoryEvent(${eraIdx}, ${yrIdx})">+ Event</button>
-              </div>
-            ` : ''}
           </div>
         `;
       }).join('');
@@ -6719,7 +6829,7 @@ function addHistoryYear(eraIdx) {
     id: 'yr_' + Date.now(),
     label,
     note: document.getElementById(`new-yr-note-${eraIdx}`).value.trim(),
-    events: []
+    events: [{ id: 'ev_' + Date.now(), title: '', tag: '', desc: '' }]
   });
   saveState('history', state.history);
   renderAll();
@@ -6744,46 +6854,25 @@ function moveHistoryYear(eraIdx, yrIdx, dir) {
 }
 
 function deleteHistoryYear(eraIdx, yrIdx) {
-  if (!confirm('Delete this Year and all events inside it?')) return;
+  if (!confirm('Delete this Year and its event?')) return;
   state.history[eraIdx].years.splice(yrIdx, 1);
   saveState('history', state.history);
   renderAll();
 }
 
-function addHistoryEvent(eraIdx, yrIdx) {
-  const title = document.getElementById(`new-ev-title-${eraIdx}-${yrIdx}`).value.trim();
-  if (!title) return alert('Enter an Event title first.');
-  state.history[eraIdx].years[yrIdx].events.push({
-    id: 'ev_' + Date.now(),
-    title,
-    tag: document.getElementById(`new-ev-tag-${eraIdx}-${yrIdx}`).value.trim(),
-    desc: document.getElementById(`new-ev-desc-${eraIdx}-${yrIdx}`).value.trim()
-  });
-  uiState.openNewEventYearId = null;
-  saveState('history', state.history);
-  renderAll();
+function autosizeTextarea(el) {
+  el.style.height = 'auto';
+  el.style.height = (el.scrollHeight + 2) + 'px';
+}
+
+function autosizeAllTextareas() {
+  document.querySelectorAll('textarea.tl-autosize').forEach(autosizeTextarea);
 }
 
 function updateHistoryEvent(eraIdx, yrIdx, evIdx, field, val) {
   const ev = state.history[eraIdx]?.years?.[yrIdx]?.events?.[evIdx];
   if (!ev) return;
   ev[field] = val;
-  saveState('history', state.history);
-  renderAll();
-}
-
-function moveHistoryEvent(eraIdx, yrIdx, evIdx, dir) {
-  const list = state.history[eraIdx]?.years?.[yrIdx]?.events;
-  const target = evIdx + dir;
-  if (!list || target < 0 || target >= list.length) return;
-  const [moved] = list.splice(evIdx, 1);
-  list.splice(target, 0, moved);
-  saveState('history', state.history);
-  renderAll();
-}
-
-function deleteHistoryEvent(eraIdx, yrIdx, evIdx) {
-  state.history[eraIdx].years[yrIdx].events.splice(evIdx, 1);
   saveState('history', state.history);
   renderAll();
 }
@@ -6911,8 +7000,14 @@ function renderCharactersPage() {
                      draggable="false"
                      src="${c.portrait || getSchoolSvg('Divination')}"
                      alt="${escapeHtml(c.name)}" />
-                <div style="display:flex;flex-direction:column;gap:4px;">
-                  <span class="char-compact-name">${escapeHtml(c.name)}</span>
+                <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+                  ${uiState.renamingCharId === c.id
+                    ? `<input type="text" class="char-name-input" id="char-name-edit" value="${escapeHtml(c.name)}"
+                              draggable="true" ondragstart="event.preventDefault(); event.stopPropagation();"
+                              onclick="event.stopPropagation()"
+                              onkeydown="if(event.key==='Enter'){this.blur();} else if(event.key==='Escape'){uiState.renamingCharId=null; renderAll();}"
+                              onblur="commitCharacterRename('${c.id}', this.value)" />`
+                    : `<span class="char-compact-name" title="Click to rename" onclick="startCharacterRename(event, '${c.id}')">${escapeHtml(c.name)}</span>`}
                   <label onclick="event.stopPropagation()"
                          style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:0.74rem;color:var(--text-muted);"
                          title="Tick = Alive, Untick = Dead (grayscale)">
@@ -6935,7 +7030,12 @@ function renderCharactersPage() {
           <section class="panel" style="position:sticky;top:76px;">
             ${activeChar ? `
               <div class="panel-title">
-                <span>${escapeHtml(activeChar.name)}</span>
+                ${uiState.renamingCharId === activeChar.id
+                  ? `<input type="text" class="char-name-input" id="char-name-edit" value="${escapeHtml(activeChar.name)}"
+                            style="max-width:260px;"
+                            onkeydown="if(event.key==='Enter'){this.blur();} else if(event.key==='Escape'){uiState.renamingCharId=null; renderAll();}"
+                            onblur="commitCharacterRename('${activeChar.id}', this.value)" />`
+                  : `<span style="cursor:text;" title="Click to rename" onclick="startCharacterRename(event, '${activeChar.id}')">${escapeHtml(activeChar.name)}</span>`}
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(activeChar.location || 'Unknown')}</span>
                   <button class="btn btn-sm btn-crimson" onclick="deleteCharacterCard('${activeChar.id}')">Delete</button>
@@ -6972,6 +7072,26 @@ function renderCharactersPage() {
       `;
     })()}
   `;
+}
+
+function startCharacterRename(event, charId) {
+  event.stopPropagation();
+  uiState.renamingCharId = charId;
+  renderAll();
+  const el = document.getElementById('char-name-edit');
+  if (el) { el.focus(); el.select(); }
+}
+
+function commitCharacterRename(charId, value) {
+  if (uiState.renamingCharId !== charId) return;
+  uiState.renamingCharId = null;
+  const c = (state.characters || []).find(item => item.id === charId);
+  const name = (value || '').trim();
+  if (c && name && c.name !== name) {
+    c.name = name;
+    saveState('characters', state.characters);
+  }
+  renderAll();
 }
 
 function updateCharacterDesc(charId, descHtml) {
@@ -7186,7 +7306,7 @@ function renderChroniclePage() {
                style="flex:1;min-width:260px;"
                onkeydown="if(event.key==='Enter') setChroniclePdfUrl(this.value)" />
         <button class="btn btn-crimson" onclick="setChroniclePdfUrl(document.getElementById('chronicle-pdf-input').value)">Load PDF</button>
-        ${rawUrl ? `<button class="btn" onclick="setChroniclePdfUrl('')">Clear</button>` : ''}
+        ${rawUrl !== DEFAULT_CHRONICLE_URL ? `<button class="btn" onclick="setChroniclePdfUrl(DEFAULT_CHRONICLE_URL)">Reset to Default</button>` : ''}
       </div>
 
       ${embedUrl ? `
@@ -7394,6 +7514,7 @@ function importCampaignJSON(event) {
       state.players.p1 = normalizePlayer(imported.players?.p1, DEFAULT_STATE.players.p1);
       state.players.p2 = normalizePlayer(imported.players?.p2, DEFAULT_STATE.players.p2);
       state.history = normalizeHistory(state.history);
+      state.map = normalizeMap(state.map);
       state.chronicle = normalizeChronicle(state.chronicle);
       state.partyInventory = typeof imported.partyInventory === 'string' ? imported.partyInventory : '';
       state.characters = Array.isArray(state.characters) ? state.characters : Object.values(state.characters || {});
@@ -7438,6 +7559,7 @@ function renderAll() {
   } else if (p === 'rules') {
     root.innerHTML = renderRulesPage();
   }
+  if (p === 'history') autosizeAllTextareas();
 }
 
 window.addEventListener('DOMContentLoaded', initStorageAndSync);
