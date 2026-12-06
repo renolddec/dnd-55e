@@ -3411,6 +3411,7 @@ const DEFAULT_STATE = {
     {
       id: 'npc_1',
       portrait: '',
+      portraitFull: '',
       name: 'Brother Aldous',
       location: 'Oakhaven Abbey',
       isDead: false,
@@ -3987,6 +3988,40 @@ function handleImageUpload(event, maxDim, callback) {
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+function resizeImageFile(file, maxDim, quality = 0.85) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleDualCharacterPortraitUpload(event, callback) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const [smallUrl, fullUrl] = await Promise.all([
+    resizeImageFile(file, 160, 0.72),
+    resizeImageFile(file, 900, 0.90)
+  ]);
+  callback(smallUrl, fullUrl);
 }
 
 function showTooltip(event, title, meta, bodyText, imgSrc = '') {
@@ -6755,6 +6790,7 @@ function deleteHistoryEvent(eraIdx, yrIdx, evIdx) {
 
 /* --- PAGE: CHARACTERS DIRECTORY (GROUPED BY LOCATION) --- */
 let pendingNewCharPortrait = '';
+let pendingNewCharPortraitFull = '';
 
 function formatCharRichText(editorId, cmd) {
   const el = document.getElementById(editorId);
@@ -6816,7 +6852,10 @@ function renderCharactersPage() {
             <div>
               <label class="field-label">Portrait</label>
               <input type="file" accept="image/*"
-                     onchange="handleImageUpload(event, 360, (url) => { pendingNewCharPortrait = url; })" />
+                     onchange="handleDualCharacterPortraitUpload(event, (smallUrl, fullUrl) => {
+                       pendingNewCharPortrait = smallUrl;
+                       pendingNewCharPortraitFull = fullUrl;
+                     })" />
             </div>
           </div>
 
@@ -6904,9 +6943,23 @@ function renderCharactersPage() {
               </div>
               <div style="text-align:center;margin-bottom:12px;">
                 <img class="char-selected-portrait ${activeChar.isDead ? 'char-dead-portrait' : ''}"
-                     src="${activeChar.portrait || getSchoolSvg('Divination')}"
+                     src="${activeChar.portraitFull || activeChar.portrait || getSchoolSvg('Divination')}"
                      style="border:2px solid var(--border-gold);"
                      alt="${escapeHtml(activeChar.name)}" />
+                <div style="margin-top:6px;">
+                  <label class="btn btn-sm" style="cursor:pointer;display:inline-block;">
+                    Update Portrait
+                    <input type="file" accept="image/*" style="display:none;"
+                           onchange="handleDualCharacterPortraitUpload(event, (smallUrl, fullUrl) => {
+                             const ch = (state.characters || []).find(item => item.id === '${activeChar.id}');
+                             if (!ch) return;
+                             ch.portrait = smallUrl;
+                             ch.portraitFull = fullUrl;
+                             saveState('characters', state.characters);
+                             renderAll();
+                           })" />
+                  </label>
+                </div>
               </div>
               <div class="char-rich-editor"
                    contenteditable="true"
@@ -7013,6 +7066,7 @@ function addCharacterCard() {
   const newChar = {
     id: 'npc_' + Date.now(),
     portrait: pendingNewCharPortrait || '',
+    portraitFull: pendingNewCharPortraitFull || '',
     name,
     location,
     isDead: !isAlive,
@@ -7020,6 +7074,7 @@ function addCharacterCard() {
   };
 
   pendingNewCharPortrait = '';
+  pendingNewCharPortraitFull = '';
   state.characters.push(newChar);
   uiState.selectedCharacterId = newChar.id;
   uiState.editingCharacterId = null;
@@ -7028,10 +7083,11 @@ function addCharacterCard() {
   renderAll();
 }
 
-function updateCharacterPortrait(charId, url) {
+function updateCharacterPortrait(charId, smallUrl, fullUrl = '') {
   const c = (state.characters || []).find(item => item.id === charId);
   if (!c) return;
-  c.portrait = url;
+  c.portrait = smallUrl;
+  c.portraitFull = fullUrl || smallUrl;
   saveState('characters', state.characters);
   renderAll();
 }
