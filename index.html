@@ -712,6 +712,25 @@
       min-width: 0;
     }
     @media (max-width: 520px) { .feature-grid-2 { grid-template-columns: 1fr; } }
+    .rich-input {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-dim);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.45;
+      min-height: 3.2em;
+      outline: none;
+      overflow-wrap: break-word;
+      width: 100%;
+    }
+    .rich-input:focus { border-color: var(--gold-bright); }
+    .rich-input:empty::before { content: attr(data-placeholder); color: var(--text-dim); pointer-events: none; }
+    .rich-input ul, .rich-input ol, .char-rich-editor ul, .char-rich-editor ol, .quest-desc-input ul, .quest-desc-input ol { margin: 4px 0; padding-left: 24px; }
+    .tl-rich { background: transparent !important; border: 1px dashed transparent !important; padding: 3px 6px !important; }
+    .tl-rich:hover, .tl-rich:focus { background: rgba(16, 13, 20, 0.88) !important; border-color: var(--border-gold) !important; }
     .active-feature-card {
       background: rgba(16, 13, 20, 0.82);
       border: 1px solid var(--border-dim);
@@ -1368,7 +1387,9 @@
       line-height: 1.15;
       color: var(--text-main);
       white-space: normal;
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: none;
       min-width: 0;
       cursor: text;
     }
@@ -1617,13 +1638,15 @@
 
     .party-inventory-field {
       width: 100%;
-      min-height: 74vh;
-      resize: vertical;
+      min-height: 62vh;
       font-family: var(--font-body);
       font-size: 1.05rem;
       line-height: 1.55;
       padding: 14px 16px;
     }
+    .stepper-xl { gap: 7px; padding: 3px 7px; }
+    .stepper-xl .step-btn { width: 36px; height: 36px; font-size: 1.43rem; }
+    .stepper-xl .step-val { font-size: 1.43rem; min-width: 84px; }
 
     /* ============================================================
        PAGE: CAMPAIGN CLOCK & DAY TIMELINE
@@ -3490,6 +3513,8 @@ let uiState = {
   selectedCharacterId: null,
   editingCharacterId: null,
   renamingCharId: null,
+  editingLocId: null,
+  showAddClockDay: false,
   statusMenuIdx: null,
   showAddCharacterForm: false,
   draggedCharacterId: null,
@@ -3654,6 +3679,7 @@ function loadLocalCacheIntoState() {
       state.players.p2 = normalizePlayer(parsed.players?.p2, DEFAULT_STATE.players.p2);
       state.history = normalizeHistory(state.history);
       state.map = normalizeMap(state.map);
+      ensurePartyCurrency();
       state.chronicle = normalizeChronicle(state.chronicle);
       state.partyInventory = typeof state.partyInventory === 'string' ? state.partyInventory : '';
       state.rulesHtml = typeof state.rulesHtml === 'string' ? state.rulesHtml : '';
@@ -3757,6 +3783,7 @@ function startDatabaseSync(user) {
     state.journal = Array.isArray(val.journal) ? val.journal : Object.values(val.journal || {});
     state.customSpells = Array.isArray(val.customSpells) ? val.customSpells : Object.values(val.customSpells || {});
     state.map = normalizeMap(val.map);
+    ensurePartyCurrency();
     state.history = normalizeHistory(val.history);
     state.chronicle = normalizeChronicle(val.chronicle);
     state.partyInventory = typeof val.partyInventory === 'string' ? val.partyInventory : '';
@@ -3766,7 +3793,7 @@ function startDatabaseSync(user) {
     localStorage.setItem('grimoire_vtt_55_state', JSON.stringify(state));
     const activeEl = document.activeElement;
     if (activeEl && activeEl.id === 'party-inventory-textarea') {
-      activeEl.value = state.partyInventory;
+      // Keep the notes field untouched while it is being typed in
     } else if (activeEl && activeEl.id === 'spell-search-input') {
       // Keep active spell search input intact while typing
     } else {
@@ -4898,9 +4925,7 @@ function renderPlayerCharacter(pKey) {
 
         <div class="paperdoll-extra-box">
           <label class="field-label" style="margin-bottom:4px;">Additional Worn Gear / Manual Notes</label>
-          <textarea rows="3"
-                    placeholder="Write additional worn items, ammo, trinkets, or custom gear..."
-                    onchange="updatePlayerField('${pKey}', 'paperdollNotes', this.value)">${escapeHtml(p.paperdollNotes || '')}</textarea>
+          ${richField(p.paperdollNotes || '', `updatePlayerField('${pKey}', 'paperdollNotes', v)`, { placeholder: 'Write additional worn items, ammo, trinkets, or custom gear...', style: 'min-height:4.8em;' })}
         </div>
       </section>
     </div>
@@ -5132,10 +5157,6 @@ function renderPlayerBiography(pKey) {
             <input type="text" value="${escapeHtml(b.fullName)}" onchange="updatePlayerField('${pKey}', 'bio.fullName', this.value)" />
           </div>
           <div>
-            <label class="field-label">Title / Epithet</label>
-            <input type="text" value="${escapeHtml(b.title)}" onchange="updatePlayerField('${pKey}', 'bio.title', this.value)" />
-          </div>
-          <div>
             <label class="field-label">Species / Lineage (5.5e)</label>
             <input type="text" value="${escapeHtml(b.species)}" onchange="updatePlayerField('${pKey}', 'bio.species', this.value)" />
           </div>
@@ -5143,42 +5164,22 @@ function renderPlayerBiography(pKey) {
             <label class="field-label">Background (5.5e)</label>
             <input type="text" value="${escapeHtml(b.background)}" onchange="updatePlayerField('${pKey}', 'bio.background', this.value)" />
           </div>
-          <div>
-            <label class="field-label">Alignment</label>
-            <input type="text" value="${escapeHtml(b.alignment)}" onchange="updatePlayerField('${pKey}', 'bio.alignment', this.value)" />
-          </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
           <div>
             <label class="field-label">Appearance & Distinguishing Marks</label>
-            <textarea rows="3" onchange="updatePlayerField('${pKey}', 'bio.appearance', this.value)">${escapeHtml(b.appearance)}</textarea>
+            ${richField(b.appearance, `updatePlayerField('${pKey}', 'bio.appearance', v)`, { style: 'min-height:270px;' })}
           </div>
           <div>
             <label class="field-label">Personality Traits</label>
-            <textarea rows="3" onchange="updatePlayerField('${pKey}', 'bio.personality', this.value)">${escapeHtml(b.personality)}</textarea>
-          </div>
-          <div>
-            <label class="field-label">Ideals</label>
-            <textarea rows="2" onchange="updatePlayerField('${pKey}', 'bio.ideals', this.value)">${escapeHtml(b.ideals)}</textarea>
-          </div>
-          <div>
-            <label class="field-label">Bonds</label>
-            <textarea rows="2" onchange="updatePlayerField('${pKey}', 'bio.bonds', this.value)">${escapeHtml(b.bonds)}</textarea>
-          </div>
-          <div>
-            <label class="field-label">Flaws</label>
-            <textarea rows="2" onchange="updatePlayerField('${pKey}', 'bio.flaws', this.value)">${escapeHtml(b.flaws)}</textarea>
-          </div>
-          <div>
-            <label class="field-label">Allies & Organizations</label>
-            <textarea rows="2" onchange="updatePlayerField('${pKey}', 'bio.allies', this.value)">${escapeHtml(b.allies)}</textarea>
+            ${richField(b.personality, `updatePlayerField('${pKey}', 'bio.personality', v)`, { style: 'min-height:270px;' })}
           </div>
         </div>
 
         <div>
           <label class="field-label">Full Backstory</label>
-          <textarea rows="18" onchange="updatePlayerField('${pKey}', 'bio.backstory', this.value)">${escapeHtml(b.backstory)}</textarea>
+          ${richField(b.backstory, `updatePlayerField('${pKey}', 'bio.backstory', v)`, { style: 'min-height:460px;' })}
         </div>
       </section>
     </div>
@@ -5190,25 +5191,9 @@ let pendingNewItemImage = '';
 
 function renderPlayerInventory(pKey) {
   const p = state.players[pKey];
-  const coins = ['pp','gp','ep','sp','cp'];
 
   return `
     <section class="panel" style="margin-bottom:16px;">
-      <div class="panel-title">
-        <span>Coin Purse & Treasury</span>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;">
-          ${coins.map(c => `
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span style="font-size:0.8rem;color:var(--gold-bright);">${c.toUpperCase()}:</span>
-              ${renderStepper(p.currency[c] || 0,
-                `stepPlayerField('${pKey}', 'currency.${c}', -1, 0, 999999)`,
-                `stepPlayerField('${pKey}', 'currency.${c}', 1, 0, 999999)`
-              )}
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
       <!-- Add New Item Form -->
       <div style="background:rgba(16,13,20,0.75);border:1px solid var(--border-gold);border-radius:7px;padding:12px;">
         <h3 style="margin:0 0 10px 0;font-family:var(--font-heading);font-size:0.95rem;color:var(--gold-bright);">
@@ -5916,19 +5901,19 @@ function renderPlayerSidePick(pKey) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div>
             <label class="field-label">Key Skills & Saving Throws</label>
-            <textarea rows="6" onchange="updatePlayerField('${pKey}', 'sidekick.skillsText', this.value)">${escapeHtml(sk.skillsText)}</textarea>
+            ${richField(sk.skillsText, `updatePlayerField('${pKey}', 'sidekick.skillsText', v)`, { style: 'min-height:165px;' })}
           </div>
           <div>
             <label class="field-label">Attacks & Actions</label>
-            <textarea rows="6" onchange="updatePlayerField('${pKey}', 'sidekick.attacksText', this.value)">${escapeHtml(sk.attacksText)}</textarea>
+            ${richField(sk.attacksText, `updatePlayerField('${pKey}', 'sidekick.attacksText', v)`, { style: 'min-height:165px;' })}
           </div>
           <div>
             <label class="field-label">Special Traits & Abilities</label>
-            <textarea rows="6" onchange="updatePlayerField('${pKey}', 'sidekick.traitsText', this.value)">${escapeHtml(sk.traitsText)}</textarea>
+            ${richField(sk.traitsText, `updatePlayerField('${pKey}', 'sidekick.traitsText', v)`, { style: 'min-height:165px;' })}
           </div>
           <div>
             <label class="field-label">Gear & Saddlebag Notes</label>
-            <textarea rows="6" onchange="updatePlayerField('${pKey}', 'sidekick.notes', this.value)">${escapeHtml(sk.notes)}</textarea>
+            ${richField(sk.notes, `updatePlayerField('${pKey}', 'sidekick.notes', v)`, { style: 'min-height:165px;' })}
           </div>
         </div>
       </section>
@@ -5942,22 +5927,90 @@ function renderPlayerSidePick(pKey) {
 
 /* --- PAGE: AGED TRAVEL JOURNAL --- */
 function handleJournalRichKey(event) {
-  if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+  const mod = (event.ctrlKey || event.metaKey) && !event.altKey;
+  if (mod) {
     const key = event.key.toLowerCase();
-    if (key === 'b') {
+    if (!event.shiftKey && key === 'b') {
       event.preventDefault();
       document.execCommand('bold', false, null);
-    } else if (key === 'i') {
+      return;
+    }
+    if (!event.shiftKey && key === 'i') {
       event.preventDefault();
       document.execCommand('italic', false, null);
+      return;
+    }
+    if (event.shiftKey && event.code === 'Digit8') {
+      event.preventDefault();
+      document.execCommand('insertUnorderedList', false, null);
+      return;
+    }
+    if (event.shiftKey && event.code === 'Digit7') {
+      event.preventDefault();
+      document.execCommand('insertOrderedList', false, null);
+      return;
     }
   }
+  // Typing "- " / "* " or "1. " at the start of a line turns it into a list
+  if (event.key === ' ' && !mod) {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+    const node = sel.anchorNode;
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    const before = node.textContent.slice(0, sel.anchorOffset);
+    const prev = node.previousSibling;
+    const atLineStart = !prev || (prev.nodeType === Node.ELEMENT_NODE && /^(BR|DIV|P|LI)$/.test(prev.tagName));
+    if (!atLineStart) return;
+    if (/^[-*•]$/.test(before) || /^1[.)]$/.test(before)) {
+      event.preventDefault();
+      const r = document.createRange();
+      r.setStart(node, 0);
+      r.setEnd(node, sel.anchorOffset);
+      r.deleteContents();
+      document.execCommand(/^1/.test(before) ? 'insertOrderedList' : 'insertUnorderedList', false, null);
+    }
+  }
+}
+
+/* Plain text saved by older versions -> safe HTML; rich text -> sanitized HTML */
+function richHtml(v) {
+  const str = String(v ?? '');
+  if (/<\/?(b|i|strong|em|br|div|p|ul|ol|li)\b/i.test(str)) return sanitizeJournalHtml(str);
+  return escapeHtml(str).replace(/\r?\n/g, '<br>');
+}
+
+function stripHtmlTags(v) {
+  const t = document.createElement('div');
+  t.innerHTML = richHtml(v);
+  return t.textContent || '';
+}
+
+/* A multi-line text field supporting Ctrl+B / Ctrl+I / lists. saveExpr is JS using variable v (the new HTML). */
+function richField(html, saveExpr, opts = {}) {
+  const clean = richHtml(html);
+  const cls = opts.cls || '';
+  const style = opts.style || '';
+  const ph = opts.placeholder || '';
+  const idAttr = opts.id ? `id="${opts.id}"` : '';
+  const extra = opts.extra || '';
+  return `<div ${idAttr} class="rich-input ${cls}" contenteditable="true" style="${style}"
+               data-placeholder="${escapeHtml(ph)}" data-orig="${escapeHtml(clean)}"
+               onkeydown="handleJournalRichKey(event)" ${extra}
+               onblur="richCommit(this, v => ${saveExpr})">${clean}</div>`;
+}
+
+function richCommit(el, fn) {
+  let v = sanitizeJournalHtml(el.innerHTML);
+  if (!(el.textContent || '').trim() && !/<li\b/i.test(v)) v = '';
+  if (v === (el.dataset.orig || '')) return;
+  el.dataset.orig = v;
+  fn(v);
 }
 
 function sanitizeJournalHtml(html) {
   const temp = document.createElement('div');
   temp.innerHTML = html || '';
-  const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'BR', 'DIV', 'P']);
+  const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'BR', 'DIV', 'P', 'UL', 'OL', 'LI']);
   const walk = (node) => {
     for (const child of Array.from(node.childNodes)) {
       if (child.nodeType === Node.ELEMENT_NODE) {
@@ -6022,7 +6075,7 @@ function renderJournalPage() {
       ${uiState.showInscribeQuest ? `
         <!-- Add New Quest Entry -->
         <div style="background:rgba(125,84,38,0.14);border:1px solid #8c6638;border-radius:8px;padding:14px;margin-bottom:18px;">
-          <h3 style="margin:0 0 10px 0;font-size:1.05rem;">Inscribe New Quest <span style="font-family:var(--font-body);font-size:0.84rem;font-weight:normal;">(Ctrl+B for Bold, Ctrl+I for Italic)</span></h3>
+          <h3 style="margin:0 0 10px 0;font-size:1.05rem;">Inscribe New Quest</h3>
           <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr auto;gap:10px;margin-bottom:8px;">
             <input type="text" id="new-q-title" placeholder="Quest Title..." />
             <input type="text" id="new-q-giver" placeholder="Patron / Location..." />
@@ -6036,7 +6089,7 @@ function renderJournalPage() {
           <div id="new-q-desc"
                class="journal-rich-box"
                contenteditable="true"
-               data-placeholder="Chronicle details, clues, rewards... (Ctrl+B = Bold, Ctrl+I = Italic)"
+               data-placeholder="Chronicle details, clues, rewards..."
                onkeydown="handleJournalRichKey(event)"></div>
         </div>
       ` : ''}
@@ -6086,7 +6139,7 @@ function renderJournalPage() {
             </div>
             <div class="quest-desc-input"
                  contenteditable="true"
-                 title="Click to edit (Ctrl+B = Bold, Ctrl+I = Italic)"
+                 title="Click to edit"
                  onkeydown="handleJournalRichKey(event)"
                  onblur="updateQuestField(${realIdx}, 'desc', sanitizeJournalHtml(this.innerHTML))">${sanitizeJournalHtml(q.desc)}</div>
           </article>
@@ -6597,9 +6650,7 @@ function renderRulesPage() {
 
   return `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.86rem;color:var(--text-muted);">
-        Click any rule text below to edit directly (Ctrl+B for Bold, Ctrl+I for Italic). Changes auto-save when you click outside.
-      </span>
+      <span></span>
       <button type="button" class="btn btn-sm" onclick="resetRulesContent()">Reset Default Rules</button>
     </div>
     <div id="rules-editable-root"
@@ -6680,7 +6731,7 @@ function renderHistoryPage() {
           if (!q) return true;
           return (ev.title || '').toLowerCase().includes(q)
               || (ev.tag || '').toLowerCase().includes(q)
-              || (ev.desc || '').toLowerCase().includes(q)
+              || stripHtmlTags(ev.desc).toLowerCase().includes(q)
               || (yr.label || '').toLowerCase().includes(q)
               || (era.name || '').toLowerCase().includes(q);
         });
@@ -6690,11 +6741,7 @@ function renderHistoryPage() {
           const evIdx = yr.events.findIndex(item => item.id === ev.id);
           return `
             <div class="timeline-event-card">
-              <textarea class="tl-inline-textarea tl-autosize" rows="1"
-                        placeholder="Describe what transpired in the Valley..."
-                        title="Click to edit event description"
-                        oninput="autosizeTextarea(this)"
-                        onchange="updateHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx}, 'desc', this.value)">${escapeHtml(ev.desc)}</textarea>
+              ${richField(ev.desc, `updateHistoryEvent(${eraIdx}, ${yrIdx}, ${evIdx}, 'desc', v)`, { cls: 'tl-rich', placeholder: 'Describe what transpired in the Valley...' })}
             </div>
           `;
         }).join('');
@@ -6749,10 +6796,7 @@ function renderHistoryPage() {
             </div>
           </div>
 
-          <textarea class="era-inline-desc" rows="1"
-                    style="color:var(--text-muted);font-style:italic;margin-bottom:14px;"
-                    placeholder="Click to add Era description..."
-                    onchange="updateHistoryEra(${eraIdx}, 'desc', this.value)">${escapeHtml(era.desc || '')}</textarea>
+          ${richField(era.desc || '', `updateHistoryEra(${eraIdx}, 'desc', v)`, { cls: 'tl-rich', style: 'color:var(--text-muted);font-style:italic;margin-bottom:14px;', placeholder: 'Click to add Era description...' })}
 
           <div class="timeline-track">
             ${yearsHtml || '<p style="color:var(--text-dim);font-style:italic;margin:4px 0 12px 0;">No years added to this Era yet.</p>'}
@@ -6881,13 +6925,6 @@ function updateHistoryEvent(eraIdx, yrIdx, evIdx, field, val) {
 let pendingNewCharPortrait = '';
 let pendingNewCharPortraitFull = '';
 
-function formatCharRichText(editorId, cmd) {
-  const el = document.getElementById(editorId);
-  if (!el) return;
-  el.focus();
-  document.execCommand(cmd, false, null);
-}
-
 function renderCharactersPage() {
   const chars = state.characters || [];
   const selectedChar = chars.find(c => c.id === uiState.selectedCharacterId) || null;
@@ -6949,19 +6986,11 @@ function renderCharactersPage() {
           </div>
 
           <div style="margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <label class="field-label" style="margin:0;">Description (Bold &amp; Italic supported)</label>
-              <div style="display:inline-flex;gap:4px;">
-                <button type="button" class="btn btn-sm" style="font-weight:700;" title="Bold (Ctrl+B)"
-                        onclick="formatCharRichText('new-char-desc', 'bold')">B</button>
-                <button type="button" class="btn btn-sm" style="font-style:italic;" title="Italic (Ctrl+I)"
-                        onclick="formatCharRichText('new-char-desc', 'italic')">I</button>
-              </div>
-            </div>
+            <label class="field-label">Description</label>
             <div id="new-char-desc"
                  class="char-rich-editor"
                  contenteditable="true"
-                 data-placeholder="Appearance, role, allegiance, secrets... (Use B / I buttons or Ctrl+B / Ctrl+I)"
+                 data-placeholder="Appearance, role, allegiance, secrets..."
                  onkeydown="handleJournalRichKey(event)"></div>
           </div>
 
@@ -7037,7 +7066,14 @@ function renderCharactersPage() {
                             onblur="commitCharacterRename('${activeChar.id}', this.value)" />`
                   : `<span style="cursor:text;" title="Click to rename" onclick="startCharacterRename(event, '${activeChar.id}')">${escapeHtml(activeChar.name)}</span>`}
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(activeChar.location || 'Unknown')}</span>
+                  ${uiState.editingLocId === activeChar.id
+                    ? `<input type="text" class="char-name-input" id="char-loc-edit" list="char-loc-edit-list" style="max-width:200px;"
+                              value="${escapeHtml(activeChar.location || '')}" placeholder="Location..."
+                              onkeydown="if(event.key==='Enter'){this.blur();} else if(event.key==='Escape'){uiState.editingLocId=null; renderAll();}"
+                              onblur="commitCharacterLocation('${activeChar.id}', this.value)" />
+                       <datalist id="char-loc-edit-list">${locationNames.map(loc => `<option value="${escapeHtml(loc)}"></option>`).join('')}</datalist>`
+                    : `<span style="font-size:0.75rem;color:var(--text-muted);cursor:text;" title="Click to change location"
+                             onclick="startCharacterLocationEdit(event, '${activeChar.id}')">${escapeHtml(activeChar.location || 'Unknown')}</span>`}
                   <button class="btn btn-sm btn-crimson" onclick="deleteCharacterCard('${activeChar.id}')">Delete</button>
                 </div>
               </div>
@@ -7080,6 +7116,26 @@ function startCharacterRename(event, charId) {
   renderAll();
   const el = document.getElementById('char-name-edit');
   if (el) { el.focus(); el.select(); }
+}
+
+function startCharacterLocationEdit(event, charId) {
+  event.stopPropagation();
+  uiState.editingLocId = charId;
+  renderAll();
+  const el = document.getElementById('char-loc-edit');
+  if (el) { el.focus(); el.select(); }
+}
+
+function commitCharacterLocation(charId, value) {
+  if (uiState.editingLocId !== charId) return;
+  uiState.editingLocId = null;
+  const c = (state.characters || []).find(item => item.id === charId);
+  const loc = (value || '').trim();
+  if (c && (c.location || '') !== loc) {
+    c.location = loc;
+    saveState('characters', state.characters);
+  }
+  renderAll();
 }
 
 function commitCharacterRename(charId, value) {
@@ -7240,30 +7296,98 @@ function deleteCharacterCard(charId) {
 /* --- PAGE: PARTY INVENTORY (SINGLE LONG TEXT FIELD) --- */
 let partyInvTimer = null;
 
+function coinSvg(type) {
+  const pal = {
+    cp: ['#e9a36b', '#b8733a', '#7a4219', 'CP'],
+    sp: ['#f4f4f8', '#bfc2cc', '#7d808c', 'SP'],
+    gp: ['#fff0b0', '#e0b868', '#9a6f1e', 'GP']
+  }[type];
+  return `
+    <svg width="76" height="76" viewBox="0 0 76 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <radialGradient id="coin-${type}" cx="35%" cy="30%" r="80%">
+          <stop offset="0%" stop-color="${pal[0]}"/>
+          <stop offset="55%" stop-color="${pal[1]}"/>
+          <stop offset="100%" stop-color="${pal[2]}"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="38" cy="43" rx="32" ry="30" fill="rgba(0,0,0,0.45)"/>
+      <circle cx="38" cy="38" r="32" fill="url(#coin-${type})" stroke="${pal[2]}" stroke-width="2"/>
+      <circle cx="38" cy="38" r="26" fill="none" stroke="${pal[2]}" stroke-width="1.6" stroke-dasharray="3 2.5" opacity="0.8"/>
+      <circle cx="38" cy="38" r="21" fill="none" stroke="${pal[0]}" stroke-width="1" opacity="0.7"/>
+      <text x="38" y="45" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="19" fill="${pal[2]}" opacity="0.9">${pal[3]}</text>
+    </svg>`;
+}
+
+function stepPartyCurrency(coin, delta) {
+  ensurePartyCurrency();
+  state.partyCurrency[coin] = Math.max(0, Math.min(99999999, (Number(state.partyCurrency[coin]) || 0) + delta));
+  saveState('partyCurrency', state.partyCurrency);
+  renderAll();
+}
+
+/* Party treasury: starts from the combined purses of both players the first time it is created */
+function ensurePartyCurrency() {
+  const c = state.partyCurrency;
+  if (c && typeof c === 'object' && !Array.isArray(c)) {
+    state.partyCurrency = {
+      cp: Math.max(0, Number(c.cp) || 0),
+      sp: Math.max(0, Number(c.sp) || 0),
+      gp: Math.max(0, Number(c.gp) || 0)
+    };
+    return;
+  }
+  const tot = { cp: 0, sp: 0, gp: 0 };
+  for (const k of ['p1', 'p2']) {
+    const cur = state.players?.[k]?.currency || {};
+    tot.cp += Number(cur.cp) || 0;
+    tot.sp += (Number(cur.sp) || 0) + (Number(cur.ep) || 0) * 5;
+    tot.gp += (Number(cur.gp) || 0) + (Number(cur.pp) || 0) * 10;
+  }
+  state.partyCurrency = tot;
+}
+
 function renderPartyInventoryPage() {
+  ensurePartyCurrency();
   const title = state.meta.labels.partyInventory || 'Party Inventory';
   const text = typeof state.partyInventory === 'string' ? state.partyInventory : '';
+  const coins = [
+    { key: 'cp', name: 'Copper Pieces' },
+    { key: 'sp', name: 'Silver Pieces' },
+    { key: 'gp', name: 'Gold Pieces' }
+  ];
 
   return `
-    <section class="panel">
+    <section class="panel" style="margin-bottom:16px;">
       <div class="panel-title">
         <span>${escapeHtml(title)}</span>
-        <span style="font-size:0.76rem;color:var(--text-muted);">Auto-saved &amp; shared across the party</span>
       </div>
-      <textarea id="party-inventory-textarea"
-                class="party-inventory-field"
-                placeholder="Record shared loot, party treasury, bag of holding contents..."
-                oninput="updatePartyInventory(this.value)">${escapeHtml(text)}</textarea>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:34px;padding:8px 0 6px 0;">
+        ${coins.map(c => `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            ${coinSvg(c.key)}
+            <span style="font-family:var(--font-heading);font-size:1.2rem;color:var(--gold-bright);">${c.name}</span>
+            ${renderStepper(state.partyCurrency[c.key],
+              `stepPartyCurrency('${c.key}', -1)`,
+              `stepPartyCurrency('${c.key}', 1)`,
+              'stepper-xl')}
+          </div>
+        `).join('')}
+      </div>
+    </section>
+    <section class="panel">
+      ${richField(text, `updatePartyInventory(v)`, {
+        id: 'party-inventory-textarea',
+        cls: 'party-inventory-field',
+        placeholder: 'Record shared loot, party treasury, bag of holding contents...'
+      })}
     </section>
   `;
 }
 
 function updatePartyInventory(val) {
   state.partyInventory = val;
-  clearTimeout(partyInvTimer);
-  partyInvTimer = setTimeout(() => {
-    saveState('partyInventory', val);
-  }, 400);
+  saveState('partyInventory', val);
 }
 
 /* --- PAGE: CHRONICLE (PDF LINK READER WINDOW) --- */
@@ -7375,18 +7499,12 @@ function renderClockPage() {
         ${renderStepper(`Day ${currentDay}`, `stepClockToday(-1)`, `stepClockToday(1)`)}
       </div>
 
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:0.84rem;color:var(--text-muted);">Jump to Day:</span>
-        <input type="number" style="width:90px;" value="${currentDay}"
-               onchange="setClockToday(this.value)" />
-      </div>
     </div>
 
     <!-- VISUAL TIMELINE REFLECTING ALL DAYS & TODAY -->
     <section class="clock-timeline-wrapper">
       <div class="panel-title" style="margin-bottom:4px;">
         <span>Campaign Timeline</span>
-        <span style="font-size:0.75rem;color:var(--text-muted);">Range: Day ${minDay} → Day ${maxDay}</span>
       </div>
       <div class="clock-timeline-canvas" style="width:${minCanvasWidth}px;">
         <div class="clock-timeline-axis"></div>
@@ -7396,8 +7514,15 @@ function renderClockPage() {
 
     <!-- INPUT & LIST OF DAYS -->
     <section class="panel">
-      <div class="panel-title">Day Ledger & Scheduled Events</div>
+      <div class="panel-title">
+        <span>Day Ledger & Scheduled Events</span>
+        <button class="btn btn-sm ${uiState.showAddClockDay ? '' : 'btn-crimson'}"
+                onclick="uiState.showAddClockDay = !uiState.showAddClockDay; renderAll();">
+          ${uiState.showAddClockDay ? '✕ Close' : '+ Add New Day'}
+        </button>
+      </div>
 
+      ${uiState.showAddClockDay ? `
       <div style="background:rgba(16,13,20,0.75);border:1px solid var(--border-gold);border-radius:7px;padding:10px 12px;margin-bottom:14px;display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:end;">
         <div>
           <label class="field-label">Day Number</label>
@@ -7410,9 +7535,10 @@ function renderClockPage() {
         </div>
         <button class="btn btn-crimson" onclick="addClockDay()">+ Add Day</button>
       </div>
+      ` : ''}
 
       ${sortedDays.length === 0 ? `
-        <p style="color:var(--text-dim);font-style:italic;margin:6px 0;">No days recorded yet. Add a day number and short description above.</p>
+        <p style="color:var(--text-dim);font-style:italic;margin:6px 0;">No days recorded yet. Use “+ Add New Day” to record one.</p>
       ` : ''}
 
       ${sortedDays.map((entry) => {
@@ -7473,6 +7599,7 @@ function addClockDay() {
     desc
   });
   state.clock.days.sort((a, b) => a.day - b.day);
+  uiState.showAddClockDay = false;
   saveState('clock/days', state.clock.days);
   renderAll();
 }
@@ -7515,6 +7642,7 @@ function importCampaignJSON(event) {
       state.players.p2 = normalizePlayer(imported.players?.p2, DEFAULT_STATE.players.p2);
       state.history = normalizeHistory(state.history);
       state.map = normalizeMap(state.map);
+      ensurePartyCurrency();
       state.chronicle = normalizeChronicle(state.chronicle);
       state.partyInventory = typeof imported.partyInventory === 'string' ? imported.partyInventory : '';
       state.characters = Array.isArray(state.characters) ? state.characters : Object.values(state.characters || {});
