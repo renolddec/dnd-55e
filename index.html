@@ -1266,12 +1266,21 @@
        ============================================================ */
     .characters-layout-3col {
       display: grid;
-      grid-template-columns: 1fr minmax(360px, 480px) 1fr;
+      grid-template-columns: 1fr minmax(360px, 460px);
       gap: 16px;
       align-items: start;
     }
     @media (max-width: 1100px) {
       .characters-layout-3col { grid-template-columns: 1fr; }
+    }
+    .char-selected-portrait {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
     }
     .char-loc-group {
       background: linear-gradient(180deg, rgba(35, 28, 43, 0.92) 0%, rgba(19, 16, 23, 0.96) 100%);
@@ -1325,6 +1334,7 @@
       height: 66px;
       border-radius: 6px;
       object-fit: cover;
+      object-position: top center;
       border: 1px solid var(--border-gold);
       background: #140f1a;
       flex-shrink: 0;
@@ -6844,9 +6854,6 @@ function renderCharactersPage() {
       </div>
     ` : (() => {
       const groupEntries = locationNames.map(loc => [loc, groups[loc]]);
-      const midIdx = Math.ceil(groupEntries.length / 2);
-      const leftGroups = groupEntries.slice(0, midIdx);
-      const rightGroups = groupEntries.slice(midIdx);
       const activeChar = selectedChar || chars[0] || null;
       const renderLocationGroup = ([loc, list]) => `
         <section class="char-loc-group">
@@ -6884,7 +6891,7 @@ function renderCharactersPage() {
 
       return `
         <div class="characters-layout-3col">
-          <div>${leftGroups.map(renderLocationGroup).join('')}</div>
+          <div>${groupEntries.map(renderLocationGroup).join('')}</div>
 
           <section class="panel" style="position:sticky;top:76px;">
             ${activeChar ? `
@@ -6896,9 +6903,9 @@ function renderCharactersPage() {
                 </div>
               </div>
               <div style="text-align:center;margin-bottom:12px;">
-                <img src="${activeChar.portrait || getSchoolSvg('Divination')}"
-                     class="${activeChar.isDead ? 'char-dead-portrait' : ''}"
-                     style="width:100%;max-width:280px;max-height:320px;object-fit:cover;border-radius:8px;border:2px solid var(--border-gold);"
+                <img class="char-selected-portrait ${activeChar.isDead ? 'char-dead-portrait' : ''}"
+                     src="${activeChar.portrait || getSchoolSvg('Divination')}"
+                     style="border:2px solid var(--border-gold);"
                      alt="${escapeHtml(activeChar.name)}" />
               </div>
               <div class="char-rich-editor"
@@ -6908,8 +6915,6 @@ function renderCharactersPage() {
                    onblur="updateCharacterDesc('${activeChar.id}', sanitizeJournalHtml(this.innerHTML))">${sanitizeJournalHtml(activeChar.desc || '')}</div>
             ` : `<div style="color:var(--text-dim);text-align:center;padding:24px;">Select a character to view portrait and description.</div>`}
           </section>
-
-          <div>${rightGroups.map(renderLocationGroup).join('')}</div>
         </div>
       `;
     })()}
