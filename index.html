@@ -2106,6 +2106,7 @@
         </div>
         <span class="user-pill" id="auth-user-email" style="display:none;"></span>
         <button class="btn btn-sm" onclick="exportCampaignJSON()">⬇ Export Backup</button>
+        <button class="btn btn-sm" title="One-time: move pictures already saved in the app to cloud storage" onclick="migrateImagesToCloud()">☁ Move Pictures to Cloud</button>
         <label class="btn btn-sm" style="cursor:pointer;">
           ⬆ Import Backup
           <input type="file" accept=".json" style="display:none;" onchange="importCampaignJSON(event)" />
@@ -2138,6 +2139,14 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "931998179603",
   appId: "1:931998179603:web:13b091235c9fb885e4bae6"
 };
+
+/* ============================================================================
+   1b. CLOUD IMAGE STORAGE (Cloudinary) - PASTE YOUR 2 VALUES HERE
+   Pictures are uploaded to Cloudinary and only a short web link is saved in
+   the app. Leave both values as they are to keep the old behaviour.
+   ============================================================================ */
+const CLOUDINARY_CLOUD_NAME   = 'qhxrfqlb';
+const CLOUDINARY_UPLOAD_PRESET = 'grimoire';
 
 /* ============================================================================
    2. D&D 5.5e (2024) CORE DATA: CLASSES, SKILLS, WEAPON MASTERIES & SPELLS
@@ -3769,6 +3778,14 @@ function normalizeClock(raw) {
 /* ============================================================================
    4. REAL-TIME FIREBASE + LOCALSTORAGE AUTO-SAVE ENGINE
    ============================================================================ */
+function safeLocalSave() {
+  try {
+    localStorage.setItem('grimoire_vtt_55_state', JSON.stringify(state));
+  } catch (e) {
+    console.warn('Local cache is full or unavailable - continuing with cloud sync only.', e);
+  }
+}
+
 function loadLocalCacheIntoState() {
   try {
     const cached = localStorage.getItem('grimoire_vtt_55_state');
@@ -3895,7 +3912,7 @@ function startDatabaseSync(user) {
     state.characters = Array.isArray(val.characters) ? val.characters : Object.values(val.characters || {});
     state.locationOrder = Array.isArray(val.locationOrder) ? val.locationOrder : Object.values(val.locationOrder || {});
     state.clock = normalizeClock(val.clock);
-    localStorage.setItem('grimoire_vtt_55_state', JSON.stringify(state));
+    safeLocalSave();
     const activeEl = document.activeElement;
     if (activeEl && activeEl.id === 'party-inventory-textarea') {
       // Keep the notes field untouched while it is being typed in
@@ -4019,7 +4036,7 @@ function initStorageAndSync() {
 }
 
 function saveState(granularPath = null, granularValue = null) {
-  localStorage.setItem('grimoire_vtt_55_state', JSON.stringify(state));
+  safeLocalSave();
   if (isApplyingRemote || !isFirebaseConfigured || !db) return;
 
   clearTimeout(saveTimer);
@@ -4149,64 +4166,147 @@ function calcCharacterStats(p) {
 /* ============================================================================
    6. IMAGE COMPRESSION & GLOBAL FLOATING TOOLTIPS
    ============================================================================ */
-function handleImageUpload(event, maxDim, callback) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      let w = img.width;
-      let h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-        else { w = Math.round((w * maxDim) / h); h = maxDim; }
-      }
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL('image/jpeg', maxDim > 800 ? 0.88 : 0.78);
-      callback(dataUrl);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+function isCloudImageConfigured() {
+  return CLOUDINARY_CLOUD_NAME && CLOUDINARY_CLOUD_NAME !== 'YOUR_CLOUD_NAME'
+      && CLOUDINARY_UPLOAD_PRESET && CLOUDINARY_UPLOAD_PRESET !== 'YOUR_UPLOAD_PRESET';
 }
 
-function resizeImageFile(file, maxDim, quality = 0.85) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width;
-        let h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
-        }
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+/* Small on-screen message ("Uploading picture...") */
+let _toastTimer = null;
+function showToast(msg, keep = false) {
+  let t = document.getElementById('app-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'app-toast';
+    t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d1a16;color:#f1e6c8;border:1px solid #b08d3c;padding:10px 18px;border-radius:8px;z-index:99999;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.5);';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(_toastTimer);
+  if (!keep) _toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+/* Upload a picture (Blob) to Cloudinary and return its web link */
+async function uploadBlobToCloud(blob) {
+  const fd = new FormData();
+  fd.append('file', blob);
+  fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!res.ok || !data.secure_url) {
+    throw new Error(data?.error?.message || 'Upload failed');
+  }
+  return data.secure_url;
+}
+
+function loadImageFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read this picture file.')); };
+    img.src = url;
   });
 }
 
-async function handleDualCharacterPortraitUpload(event, callback) {
-  const file = event.target.files?.[0];
+/* Resize a picture and return either a cloud link (if configured) or an old-style data string */
+async function resizeImageFile(file, maxDim, quality = 0.85) {
+  const img = await loadImageFromFile(file);
+  let w = img.width;
+  let h = img.height;
+  if (w > maxDim || h > maxDim) {
+    if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+    else { w = Math.round((w * maxDim) / h); h = maxDim; }
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+  if (!isCloudImageConfigured()) {
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+  return await uploadBlobToCloud(blob);
+}
+
+async function handleImageUpload(event, maxDim, callback) {
+  const input = event.target;
+  const file = input.files?.[0];
   if (!file) return;
-  const [smallUrl, fullUrl] = await Promise.all([
-    resizeImageFile(file, 160, 0.72),
-    resizeImageFile(file, 900, 0.90)
-  ]);
-  callback(smallUrl, fullUrl);
+  try {
+    showToast('Uploading picture...', true);
+    const url = await resizeImageFile(file, maxDim, maxDim > 800 ? 0.88 : 0.78);
+    callback(url);
+    showToast('Picture saved ✓');
+  } catch (err) {
+    console.error('Image upload failed:', err);
+    showToast('Picture upload failed: ' + err.message);
+    alert('Picture upload failed: ' + err.message + '\nPlease check your internet connection and the Cloudinary settings.');
+  }
+  input.value = '';
+}
+
+async function handleDualCharacterPortraitUpload(event, callback) {
+  const input = event.target;
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    showToast('Uploading portrait...', true);
+    const [smallUrl, fullUrl] = await Promise.all([
+      resizeImageFile(file, 160, 0.72),
+      resizeImageFile(file, 900, 0.90)
+    ]);
+    callback(smallUrl, fullUrl);
+    showToast('Portrait saved ✓');
+  } catch (err) {
+    console.error('Portrait upload failed:', err);
+    showToast('Portrait upload failed: ' + err.message);
+    alert('Portrait upload failed: ' + err.message + '\nPlease check your internet connection and the Cloudinary settings.');
+  }
+  input.value = '';
+}
+
+/* One-time tool: moves every picture already stored inside the app to the cloud */
+async function migrateImagesToCloud() {
+  if (!isCloudImageConfigured()) {
+    alert('Cloud storage is not set up yet. Fill in CLOUDINARY_CLOUD_NAME and CLOUDINARY_UPLOAD_PRESET near the top of the file first.');
+    return;
+  }
+  const re = /data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+\/=]+/g;
+  const found = new Set();
+  (function scan(v) {
+    if (typeof v === 'string') { (v.match(re) || []).forEach(m => found.add(m)); }
+    else if (Array.isArray(v)) v.forEach(scan);
+    else if (v && typeof v === 'object') Object.values(v).forEach(scan);
+  })(state);
+
+  if (found.size === 0) { alert('No old embedded pictures found - everything is already in the cloud. 🎉'); return; }
+  if (!confirm(`Found ${found.size} picture(s) stored inside the app. Move them to the cloud now?\n\nTip: press "Export Backup" first if you have not done so.`)) return;
+
+  const map = new Map();
+  let done = 0, failed = 0;
+  for (const dataUrl of found) {
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      map.set(dataUrl, await uploadBlobToCloud(blob));
+    } catch (e) { console.error(e); failed++; }
+    done++;
+    showToast(`Moving pictures to the cloud... ${done}/${found.size}`, true);
+  }
+
+  (function replace(v) {
+    if (Array.isArray(v)) {
+      v.forEach((x, i) => { if (typeof x === 'string') v[i] = x.replace(re, m => map.get(m) || m); else replace(x); });
+    } else if (v && typeof v === 'object') {
+      Object.keys(v).forEach(k => { if (typeof v[k] === 'string') v[k] = v[k].replace(re, m => map.get(m) || m); else replace(v[k]); });
+    }
+  })(state);
+
+  saveState();
+  renderAll();
+  showToast('Done ✓');
+  alert(`Finished! Moved ${map.size} picture(s) to the cloud.` + (failed ? `\n${failed} picture(s) failed - press the button again to retry them.` : ''));
 }
 
 function showTooltip(event, title, meta, bodyText, imgSrc = '') {
