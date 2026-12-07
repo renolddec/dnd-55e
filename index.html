@@ -1044,6 +1044,95 @@
     .quest-entry.failed .quest-giver-input {
       color: #6e1217 !important;
     }
+    /* ---- Travel journal: leather-bound two-page spread ---- */
+    .journal-book {
+      background: linear-gradient(145deg, #4a2c17 0%, #2e1a0d 100%);
+      border: 2px solid #1d1008;
+      border-radius: 14px;
+      padding: 14px 16px 18px 16px;
+      box-shadow: inset 0 0 0 2px rgba(224, 184, 104, 0.25), inset 0 0 40px rgba(0,0,0,0.55), var(--shadow-deep);
+    }
+    .jr-cover-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .jr-cover-title {
+      font-family: var(--font-display) !important; font-size: 1.45rem !important; font-weight: 700 !important;
+      color: #e8c98a !important; background: transparent !important; border: 1px dashed transparent !important;
+      border-radius: 6px !important; padding: 4px 8px !important; flex: 1; min-width: 240px;
+      text-shadow: 0 1px 0 #1d1008, 0 0 8px rgba(224,184,104,0.25);
+    }
+    .jr-cover-title:hover, .jr-cover-title:focus { border-color: rgba(224,184,104,0.5) !important; background: rgba(0,0,0,0.25) !important; box-shadow: none !important; }
+    .jr-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .jr-filter {
+      font-family: var(--font-heading); font-size: 0.78rem; letter-spacing: 0.4px; cursor: pointer;
+      background: rgba(0,0,0,0.3); color: #d8bf8a; border: 1px solid rgba(224,184,104,0.45);
+      border-radius: 14px; padding: 4px 12px;
+    }
+    .jr-filter:hover { background: rgba(224,184,104,0.18); }
+    .jr-filter.active { background: #e0b868; color: #2e1a0d; border-color: #e0b868; font-weight: 700; }
+    .jr-filter.jr-add { background: #7a1c1c; color: #fff; border-color: #b5454b; }
+    .jr-spread { display: grid; grid-template-columns: minmax(250px, 0.8fr) 16px minmax(0, 1.5fr); align-items: stretch; }
+    .jr-page.journal-tome {
+      padding: 16px 20px; border: none; border-radius: 0; min-height: 68vh;
+      box-shadow: inset 0 0 38px rgba(84, 53, 22, 0.35);
+    }
+    .jr-left.journal-tome { border-radius: 8px 0 0 8px; box-shadow: inset -26px 0 30px -18px rgba(60, 35, 12, 0.6), inset 0 0 30px rgba(84,53,22,0.3); }
+    .jr-right.journal-tome { border-radius: 0 8px 8px 0; box-shadow: inset 26px 0 30px -18px rgba(60, 35, 12, 0.6), inset 0 0 30px rgba(84,53,22,0.3); }
+    .jr-spine {
+      background: linear-gradient(90deg, #2a170a, #4a2c17 50%, #2a170a);
+      position: relative;
+    }
+    .jr-spine::after { content: ''; position: absolute; top: 8px; bottom: 8px; left: 50%; border-left: 2px dashed rgba(224,184,104,0.5); }
+    .jr-page-head {
+      font-family: var(--font-display); font-size: 1.15rem; color: #4a2511; font-weight: 700;
+      border-bottom: 2px solid rgba(92,58,28,0.4); padding-bottom: 6px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .jr-page-head span { font-family: var(--font-body); font-size: 0.85rem; color: #7a5a35; font-weight: 400; }
+    .jr-list { max-height: 62vh; overflow-y: auto; padding-right: 6px; }
+    .jr-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 5px; cursor: pointer;
+      background: rgba(255, 249, 238, 0.45); border: 1px solid rgba(158,120,70,0.55); border-left: 5px solid #8c6638;
+      border-radius: 4px; color: #3d1e0d; transition: background 0.12s;
+    }
+    .jr-item:hover { background: rgba(255, 252, 244, 0.8); }
+    .jr-item.selected { background: rgba(255, 252, 244, 0.95); border-left-color: #7a1c1c; box-shadow: 0 2px 6px rgba(60,35,12,0.3); transform: translateX(3px); }
+    .jr-item.completed { border-left-color: #595959; color: #5a5a5a; }
+    .jr-item.completed .jr-item-title { text-decoration: line-through; text-decoration-color: rgba(90,90,90,0.6); }
+    .jr-item.failed { border-left-color: #9e1b22; color: #6e1217; }
+    .jr-item.drag-over { border-top: 3px solid #7a1c1c; }
+    .jr-item .grip-dots { color: #6e4c23; }
+    .jr-item-text { flex: 1; min-width: 0; }
+    .jr-item-title { font-family: var(--font-heading); font-weight: 700; font-size: 0.98rem; line-height: 1.2; overflow-wrap: break-word; }
+    .jr-item-giver { font-style: italic; font-size: 0.82rem; color: #6b4d2c; margin-top: 1px; }
+    .jr-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,0.35); }
+    .jr-empty { font-style: italic; color: #6b4d2c; }
+    .jr-right .jr-title-input {
+      font-family: var(--font-display) !important; font-size: 1.5rem !important; font-weight: 700 !important; color: #3d1e0d !important;
+      background: transparent !important; border: 1px dashed transparent !important; width: 100% !important; min-height: 0 !important; padding: 2px 6px !important;
+    }
+    .jr-right .jr-giver-input {
+      font-family: var(--font-body) !important; font-style: italic; font-size: 1.05rem !important; color: #5e4124 !important;
+      background: transparent !important; border: 1px dashed transparent !important; width: 100% !important; min-height: 0 !important; padding: 2px 6px !important;
+    }
+    .jr-right .jr-title-input:hover, .jr-right .jr-title-input:focus,
+    .jr-right .jr-giver-input:hover, .jr-right .jr-giver-input:focus { background: rgba(255,252,244,0.8) !important; border-color: #8c6638 !important; box-shadow: none !important; }
+    .jr-status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px 0; }
+    .jr-status-label { font-family: var(--font-heading); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.6px; color: #6b4d2c; }
+    .jr-ornament { text-align: center; color: #8c6638; letter-spacing: 6px; font-size: 0.8rem; margin: 6px 0 10px 0; opacity: 0.8; }
+    .jr-desc {
+      font-family: var(--font-body); font-size: 1.05rem; line-height: 1.75em; color: #26170d;
+      min-height: 40vh; outline: none; padding: 0 6px; border-radius: 4px; overflow-wrap: break-word;
+      background-image: repeating-linear-gradient(transparent, transparent calc(1.75em - 1px), rgba(140,102,56,0.28) calc(1.75em - 1px), rgba(140,102,56,0.28) 1.75em);
+    }
+    .jr-desc:focus { background-color: rgba(255, 252, 244, 0.35); }
+    .jr-desc:empty::before { content: attr(data-placeholder); color: #8a7254; pointer-events: none; }
+    .jr-desc ul, .jr-desc ol { margin: 0; padding-left: 26px; }
+    @media (max-width: 800px) {
+      .jr-spread { grid-template-columns: 1fr; }
+      .jr-spine { height: 14px; }
+      .jr-spine::after { top: 50%; bottom: auto; left: 8px; right: 8px; border-left: none; border-top: 2px dashed rgba(224,184,104,0.5); }
+      .jr-left.journal-tome, .jr-right.journal-tome { border-radius: 8px; box-shadow: inset 0 0 30px rgba(84,53,22,0.3); }
+      .jr-page.journal-tome { min-height: 0; }
+    }
     .wax-seal {
       font-family: var(--font-heading);
       font-size: 0.76rem;
@@ -1325,6 +1414,16 @@
       padding: 12px 16px;
       margin-bottom: 16px;
     }
+    .char-compact-item input[type="checkbox"], #new-char-alive { accent-color: #8a8a8a; }
+    .char-loc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px 0; border-bottom: 1px solid rgba(140, 106, 50, 0.35); padding-bottom: 5px; }
+    .char-loc-head .char-loc-title { margin: 0; padding: 0; border: none; flex: 1; }
+    .grip-dots {
+      display: inline-block; width: 14px; height: 21px; flex: none; cursor: grab;
+      background-image: radial-gradient(circle, currentColor 1.6px, transparent 1.9px);
+      background-size: 7px 7px; opacity: 0.7;
+    }
+    .grip-dots:hover { opacity: 1; }
+    .char-loc-group.loc-drag-over { outline: 2px dashed var(--gold-bright); outline-offset: 4px; border-radius: 6px; }
     .char-loc-title {
       font-family: var(--font-heading);
       font-size: 1rem;
@@ -3466,6 +3565,7 @@ const DEFAULT_STATE = {
       desc: 'Elder archivist of the ruined monastery. <b>Keeper of the crypt keys</b> and <i>reluctant informant</i>.'
     }
   ],
+  locationOrder: [],
   map: {
     image: '',
     extra: [],
@@ -3533,6 +3633,9 @@ let uiState = {
   editingItemId: null,
   showInscribeQuest: false,
   draggedQuestIdx: null,
+  draggedLocIdx: null,
+  selectedQuestId: null,
+  journalListScroll: 0,
   showNewEraForm: false,
   openNewEventYearId: null
 };
@@ -3684,6 +3787,7 @@ function loadLocalCacheIntoState() {
       state.partyInventory = typeof state.partyInventory === 'string' ? state.partyInventory : '';
       state.rulesHtml = typeof state.rulesHtml === 'string' ? state.rulesHtml : '';
       state.characters = Array.isArray(state.characters) ? state.characters : Object.values(state.characters || {});
+      state.locationOrder = Array.isArray(state.locationOrder) ? state.locationOrder : Object.values(state.locationOrder || {});
       state.clock = normalizeClock(state.clock);
     }
   } catch (e) { console.warn('Local cache read skipped:', e); }
@@ -3789,6 +3893,7 @@ function startDatabaseSync(user) {
     state.partyInventory = typeof val.partyInventory === 'string' ? val.partyInventory : '';
     state.rulesHtml = typeof val.rulesHtml === 'string' ? val.rulesHtml : '';
     state.characters = Array.isArray(val.characters) ? val.characters : Object.values(val.characters || {});
+    state.locationOrder = Array.isArray(val.locationOrder) ? val.locationOrder : Object.values(val.locationOrder || {});
     state.clock = normalizeClock(val.clock);
     localStorage.setItem('grimoire_vtt_55_state', JSON.stringify(state));
     const activeEl = document.activeElement;
@@ -5973,6 +6078,39 @@ function handleJournalRichKey(event) {
 }
 
 /* Plain text saved by older versions -> safe HTML; rich text -> sanitized HTML */
+function cleanPastedHtml(html) {
+  const doc = new DOMParser().parseFromString(String(html).replace(/<!--[\s\S]*?-->/g, ''), 'text/html');
+  doc.querySelectorAll('style, script, meta, link, title').forEach(n => n.remove());
+  // Google Docs wraps whole pastes in <b style="font-weight:normal">; unwrap such tags
+  doc.querySelectorAll('b, strong').forEach(n => {
+    const w = (n.style && n.style.fontWeight) || '';
+    if (w === 'normal' || w === '400') n.replaceWith(...Array.from(n.childNodes));
+  });
+  doc.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h => {
+    const p = doc.createElement('p');
+    const b = doc.createElement('b');
+    b.innerHTML = h.innerHTML;
+    p.appendChild(b);
+    h.replaceWith(p);
+  });
+  return sanitizeJournalHtml(doc.body.innerHTML);
+}
+
+/* Anything pasted into an editable text area adopts that area's own font */
+document.addEventListener('paste', (e) => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  const ed = t.closest('[contenteditable="true"]');
+  if (!ed) return;
+  e.preventDefault();
+  const cd = e.clipboardData || window.clipboardData;
+  const html = cd.getData('text/html');
+  const out = html
+    ? cleanPastedHtml(html)
+    : escapeHtml(cd.getData('text/plain')).replace(/\r?\n/g, '<br>');
+  document.execCommand('insertHTML', false, out);
+});
+
 function richHtml(v) {
   const str = String(v ?? '');
   if (/<\/?(b|i|strong|em|br|div|p|ul|ol|li)\b/i.test(str)) return sanitizeJournalHtml(str);
@@ -6037,44 +6175,94 @@ function renderJournalPage() {
   }
   const journalTitle = state.meta.journalTitle || 'Wayfarer’s Chronicle & Quest Ledger';
 
+  let selected = filtered.find(q => q.id === uiState.selectedQuestId) || null;
+  if (!selected && filtered.length) { selected = filtered[0]; uiState.selectedQuestId = selected.id; }
+
+  const statusClass = st => st === 'Completed' ? 'seal-completed' : (st === 'Failed' ? 'seal-failed' : 'seal-progress');
+  const filterBtn = (val, label) => `
+    <button class="jr-filter ${uiState.journalFilter === val ? 'active' : ''}"
+            onclick="uiState.journalFilter='${val}'; renderAll();">${label}</button>`;
+
+  const listHtml = filtered.length === 0
+    ? '<p class="jr-empty">No entries recorded under this seal yet.</p>'
+    : filtered.map((q) => {
+        const realIdx = quests.findIndex(item => item.id === q.id);
+        const cls = q.status === 'Completed' ? 'completed' : (q.status === 'Failed' ? 'failed' : '');
+        return `
+          <div class="jr-item ${cls} ${selected && selected.id === q.id ? 'selected' : ''}"
+               draggable="false"
+               onclick="selectQuest('${q.id}')"
+               ondragstart="uiState.draggedQuestIdx = ${realIdx}; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', 'quest');"
+               ondragover="if(uiState.draggedQuestIdx !== null){ event.preventDefault(); this.classList.add('drag-over'); }"
+               ondragleave="this.classList.remove('drag-over');"
+               ondrop="event.preventDefault(); this.classList.remove('drag-over'); reorderQuestEntries(${realIdx});"
+               ondragend="uiState.draggedQuestIdx = null; this.setAttribute('draggable','false'); document.querySelectorAll('.jr-item.drag-over').forEach(x => x.classList.remove('drag-over'));">
+            <span class="grip-dots" title="Drag to reorder"
+                  onclick="event.stopPropagation()"
+                  onmousedown="this.closest('.jr-item').setAttribute('draggable','true')"
+                  onmouseup="this.closest('.jr-item').setAttribute('draggable','false')"></span>
+            <div class="jr-item-text">
+              <div class="jr-item-title">${escapeHtml(q.title || 'Untitled Quest')}</div>
+              ${q.giver ? `<div class="jr-item-giver">${escapeHtml(q.giver)}</div>` : ''}
+            </div>
+            <span class="jr-dot ${statusClass(q.status)}" title="${escapeHtml(q.status)}"></span>
+          </div>`;
+      }).join('');
+
+  let detailHtml = '<div class="jr-empty" style="margin-top:40px;text-align:center;">Select a quest from the list to read its entry.</div>';
+  if (selected) {
+    const q = selected;
+    const realIdx = quests.findIndex(item => item.id === q.id);
+    detailHtml = `
+      <input type="text" class="jr-title-input" value="${escapeHtml(q.title)}" placeholder="Quest Title..."
+             title="Click to edit title"
+             onchange="updateQuestField(${realIdx}, 'title', this.value)" />
+      <input type="text" class="jr-giver-input" value="${escapeHtml(q.giver || '')}" placeholder="Patron / Location..."
+             title="Click to edit patron or location"
+             onchange="updateQuestField(${realIdx}, 'giver', this.value)" />
+      <div class="jr-status-row">
+        <span class="jr-status-label">Status:</span>
+        ${uiState.statusMenuIdx === realIdx
+          ? ['In Progress', 'Completed', 'Failed'].map(opt => `
+              <span class="wax-seal ${statusClass(opt)}" style="cursor:pointer;${opt === q.status ? '' : 'opacity:0.75;'}" title="Set status: ${opt}"
+                    onclick="updateQuestStatus(${realIdx}, '${opt}')">${opt}</span>`).join('')
+          : `<span class="wax-seal ${statusClass(q.status)}" style="cursor:pointer;" title="Click to change status"
+                   onclick="uiState.statusMenuIdx = ${realIdx}; renderAll();">${escapeHtml(q.status)}</span>`}
+        <span style="flex:1;"></span>
+        <button class="btn btn-sm btn-crimson" onclick="deleteQuest(${realIdx})">Tear Out</button>
+      </div>
+      <div class="jr-ornament">✦ ❖ ✦</div>
+      <div class="jr-desc"
+           contenteditable="true"
+           title="Click to edit"
+           data-placeholder="Chronicle details, clues, rewards..."
+           onkeydown="handleJournalRichKey(event)"
+           onblur="updateQuestField(${realIdx}, 'desc', sanitizeJournalHtml(this.innerHTML))">${sanitizeJournalHtml(q.desc)}</div>`;
+  }
+
   return `
-    <div class="journal-tome">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:280px;">
-          <input type="text"
-                 class="journal-header-input"
-                 value="${escapeHtml(journalTitle)}"
-                 title="Click to edit journal header"
-                 onchange="updateJournalTitle(this.value)" />
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-sm"
-                  style="${uiState.journalFilter === 'All' ? 'background:#5e3a18;color:#fff;' : ''}"
-                  onclick="uiState.journalFilter='All'; renderAll();">
-            Show All Quests
-          </button>
-          <button class="btn btn-sm"
-                  style="${uiState.journalFilter === 'HideCompletedFailed' ? 'background:#5e3a18;color:#fff;' : ''}"
-                  onclick="uiState.journalFilter='HideCompletedFailed'; renderAll();">
-            Hide Completed & Failed
-          </button>
-          ${['In Progress', 'Completed', 'Failed'].map(st => `
-            <button class="btn btn-sm"
-                    style="${uiState.journalFilter === st ? 'background:#5e3a18;color:#fff;' : ''}"
-                    onclick="uiState.journalFilter='${st}'; renderAll();">
-              ${st}
-            </button>
-          `).join('')}
-          <button class="btn btn-sm btn-crimson"
+    <div class="journal-book">
+      <div class="jr-cover-bar">
+        <input type="text"
+               class="jr-cover-title"
+               value="${escapeHtml(journalTitle)}"
+               title="Click to edit journal header"
+               onchange="updateJournalTitle(this.value)" />
+        <div class="jr-filters">
+          ${filterBtn('All', 'All')}
+          ${filterBtn('HideCompletedFailed', 'Active Only')}
+          ${filterBtn('In Progress', 'In Progress')}
+          ${filterBtn('Completed', 'Completed')}
+          ${filterBtn('Failed', 'Failed')}
+          <button class="jr-filter jr-add"
                   onclick="uiState.showInscribeQuest = !uiState.showInscribeQuest; renderAll();">
-            ${uiState.showInscribeQuest ? '✕ Close Form' : '+ Inscribe New Quest'}
+            ${uiState.showInscribeQuest ? '✕ Close' : '+ New Quest'}
           </button>
         </div>
       </div>
 
       ${uiState.showInscribeQuest ? `
-        <!-- Add New Quest Entry -->
-        <div style="background:rgba(125,84,38,0.14);border:1px solid #8c6638;border-radius:8px;padding:14px;margin-bottom:18px;">
+        <div class="journal-tome jr-page" style="margin-bottom:12px;border-radius:8px;">
           <h3 style="margin:0 0 10px 0;font-size:1.05rem;">Inscribe New Quest</h3>
           <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr auto;gap:10px;margin-bottom:8px;">
             <input type="text" id="new-q-title" placeholder="Quest Title..." />
@@ -6094,59 +6282,24 @@ function renderJournalPage() {
         </div>
       ` : ''}
 
-      <!-- Quest Entries List -->
-      ${filtered.length === 0 ? '<p style="font-style:italic;">No entries recorded under this seal yet.</p>' : ''}
-      ${filtered.map((q) => {
-        const realIdx = quests.findIndex(item => item.id === q.id);
-        const cls = q.status === 'Completed' ? 'completed' : (q.status === 'Failed' ? 'failed' : '');
-        const sealCls = q.status === 'Completed' ? 'seal-completed' : (q.status === 'Failed' ? 'seal-failed' : 'seal-progress');
-
-        return `
-          <article class="quest-entry ${cls}"
-                   draggable="true"
-                   ondragstart="uiState.draggedQuestIdx = ${realIdx}; event.dataTransfer.effectAllowed = 'move';"
-                   ondragover="event.preventDefault(); this.classList.add('drag-over');"
-                   ondragleave="this.classList.remove('drag-over');"
-                   ondrop="event.preventDefault(); this.classList.remove('drag-over'); reorderQuestEntries(${realIdx});">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1;min-width:260px;">
-                <span title="Drag to reorder quest" style="cursor:grab;user-select:none;font-weight:bold;opacity:0.65;padding:0 3px;">⋮⋮</span>
-                <input type="text"
-                       class="quest-title-input"
-                       value="${escapeHtml(q.title)}"
-                       placeholder="Quest Title..."
-                       title="Click to edit title"
-                       onchange="updateQuestField(${realIdx}, 'title', this.value)" />
-                <span style="color:inherit;">—</span>
-                <input type="text"
-                       class="quest-giver-input"
-                       value="${escapeHtml(q.giver || '')}"
-                       placeholder="Patron / Location..."
-                       title="Click to edit patron or location"
-                       onchange="updateQuestField(${realIdx}, 'giver', this.value)" />
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                ${uiState.statusMenuIdx === realIdx
-                  ? ['In Progress', 'Completed', 'Failed'].map(opt => {
-                      const oc = opt === 'Completed' ? 'seal-completed' : (opt === 'Failed' ? 'seal-failed' : 'seal-progress');
-                      return `<span class="wax-seal ${oc}" style="cursor:pointer;${opt === q.status ? '' : 'opacity:0.75;'}" title="Set status: ${opt}"
-                                    onclick="updateQuestStatus(${realIdx}, '${opt}')">${opt}</span>`;
-                    }).join('')
-                  : `<span class="wax-seal ${sealCls}" style="cursor:pointer;" title="Click to change status"
-                           onclick="uiState.statusMenuIdx = ${realIdx}; renderAll();">${escapeHtml(q.status)}</span>`}
-                <button class="btn btn-sm btn-crimson" onclick="deleteQuest(${realIdx})">Tear Out</button>
-              </div>
-            </div>
-            <div class="quest-desc-input"
-                 contenteditable="true"
-                 title="Click to edit"
-                 onkeydown="handleJournalRichKey(event)"
-                 onblur="updateQuestField(${realIdx}, 'desc', sanitizeJournalHtml(this.innerHTML))">${sanitizeJournalHtml(q.desc)}</div>
-          </article>
-        `;
-      }).join('')}
+      <div class="jr-spread">
+        <div class="jr-page jr-left journal-tome">
+          <div class="jr-page-head">Quests <span>${filtered.length}</span></div>
+          <div class="jr-list" id="jr-list" onscroll="uiState.journalListScroll = this.scrollTop">${listHtml}</div>
+        </div>
+        <div class="jr-spine"></div>
+        <div class="jr-page jr-right journal-tome">
+          ${detailHtml}
+        </div>
+      </div>
     </div>
   `;
+}
+
+function selectQuest(id) {
+  uiState.selectedQuestId = id;
+  uiState.statusMenuIdx = null;
+  renderAll();
 }
 
 function updateJournalTitle(val) {
@@ -6160,8 +6313,10 @@ function addQuestEntry() {
   const title = document.getElementById('new-q-title').value.trim();
   if (!title) return alert('Enter a quest title first.');
   const descEl = document.getElementById('new-q-desc');
+  const newId = 'q_' + Date.now();
+  uiState.selectedQuestId = newId;
   state.journal.unshift({
-    id: 'q_' + Date.now(),
+    id: newId,
     title,
     giver: document.getElementById('new-q-giver').value.trim(),
     status: document.getElementById('new-q-status').value,
@@ -6201,6 +6356,8 @@ function updateQuestStatus(idx, status) {
 function deleteQuest(idx) {
   if (idx < 0) return;
   state.journal.splice(idx, 1);
+  uiState.selectedQuestId = null;
+  uiState.statusMenuIdx = null;
   saveState('journal', state.journal);
   renderAll();
 }
@@ -6941,6 +7098,13 @@ function renderCharactersPage() {
     }
     groups[loc].push(c);
   }
+  {
+    const saved = Array.isArray(state.locationOrder) ? state.locationOrder : [];
+    const ordered = saved.filter(n => groups[n]);
+    for (const n of locationNames) if (!ordered.includes(n)) ordered.push(n);
+    locationNames.length = 0;
+    ordered.forEach(n => locationNames.push(n));
+  }
 
   return `
     <section class="panel" style="margin-bottom:16px;">
@@ -6948,7 +7112,7 @@ function renderCharactersPage() {
         <span>Campaign Characters &amp; NPCs</span>
         <div style="display:flex;align-items:center;gap:12px;">
           <span style="font-size:0.78rem;color:var(--text-muted);text-transform:none;font-family:var(--font-body);">
-            Click to inspect • Drag within location to reorder
+            Click to inspect • Drag within a location to reorder • Drag the dots to move a location
           </span>
           <button class="btn btn-sm ${uiState.showAddCharacterForm ? '' : 'btn-crimson'}"
                   onclick="uiState.showAddCharacterForm = !uiState.showAddCharacterForm; renderAll();">
@@ -7012,9 +7176,19 @@ function renderCharactersPage() {
     ` : (() => {
       const groupEntries = locationNames.map(loc => [loc, groups[loc]]);
       const activeChar = selectedChar || chars[0] || null;
-      const renderLocationGroup = ([loc, list]) => `
-        <section class="char-loc-group">
-          <h3 class="char-loc-title">${escapeHtml(loc)}</h3>
+      const renderLocationGroup = ([loc, list], gi) => `
+        <section class="char-loc-group" draggable="false"
+                 ondragstart="handleLocDragStart(event, ${gi})"
+                 ondragover="handleLocDragOver(event)"
+                 ondragleave="this.classList.remove('loc-drag-over')"
+                 ondrop="handleLocDrop(event, ${gi})"
+                 ondragend="handleLocDragEnd(this)">
+          <div class="char-loc-head">
+            <span class="grip-dots" style="color:var(--gold-bright);" title="Drag to move this location"
+                  onmousedown="this.closest('.char-loc-group').setAttribute('draggable','true')"
+                  onmouseup="this.closest('.char-loc-group').setAttribute('draggable','false')"></span>
+            <h3 class="char-loc-title">${escapeHtml(loc)}</h3>
+          </div>
           <div class="char-compact-list">
             ${list.map(c => `
               <div class="char-compact-item ${activeChar && activeChar.id === c.id ? 'selected' : ''}"
@@ -7173,6 +7347,48 @@ function toggleCharacterAlive(charId, isAlive) {
   c.isDead = !isAlive;
   saveState('characters', state.characters);
   renderAll();
+}
+
+function handleLocDragStart(event, idx) {
+  if (event.target !== event.currentTarget) return;
+  uiState.draggedLocIdx = idx;
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', 'location-group');
+}
+
+function handleLocDragOver(event) {
+  if (uiState.draggedLocIdx === null || uiState.draggedLocIdx === undefined) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  event.currentTarget.classList.add('loc-drag-over');
+}
+
+function handleLocDrop(event, targetIdx) {
+  const from = uiState.draggedLocIdx;
+  if (from === null || from === undefined) return;
+  event.preventDefault();
+  uiState.draggedLocIdx = null;
+  const chars = state.characters || [];
+  const names = [];
+  for (const c of chars) {
+    const loc = (c.location || '').trim() || 'Unknown Location';
+    if (!names.includes(loc)) names.push(loc);
+  }
+  const saved = Array.isArray(state.locationOrder) ? state.locationOrder : [];
+  const order = saved.filter(n => names.includes(n));
+  for (const n of names) if (!order.includes(n)) order.push(n);
+  if (from === targetIdx || from < 0 || from >= order.length || targetIdx < 0 || targetIdx >= order.length) { renderAll(); return; }
+  const [moved] = order.splice(from, 1);
+  order.splice(targetIdx, 0, moved);
+  state.locationOrder = order;
+  saveState('locationOrder', order);
+  renderAll();
+}
+
+function handleLocDragEnd(el) {
+  uiState.draggedLocIdx = null;
+  el.setAttribute('draggable', 'false');
+  document.querySelectorAll('.char-loc-group.loc-drag-over').forEach(x => x.classList.remove('loc-drag-over'));
 }
 
 function handleCharDragStart(event, charId) {
@@ -7646,6 +7862,7 @@ function importCampaignJSON(event) {
       state.chronicle = normalizeChronicle(state.chronicle);
       state.partyInventory = typeof imported.partyInventory === 'string' ? imported.partyInventory : '';
       state.characters = Array.isArray(state.characters) ? state.characters : Object.values(state.characters || {});
+      state.locationOrder = Array.isArray(state.locationOrder) ? state.locationOrder : Object.values(state.locationOrder || {});
       state.clock = normalizeClock(state.clock);
       saveState();
       renderAll();
@@ -7688,6 +7905,10 @@ function renderAll() {
     root.innerHTML = renderRulesPage();
   }
   if (p === 'history') autosizeAllTextareas();
+  if (p === 'journal') {
+    const jl = document.getElementById('jr-list');
+    if (jl) jl.scrollTop = uiState.journalListScroll || 0;
+  }
 }
 
 window.addEventListener('DOMContentLoaded', initStorageAndSync);
