@@ -2220,6 +2220,135 @@
     /* Keep app content above the vignette layer */
     .workspace, .topbar, .subnav-bar { position: relative; z-index: 2; }
     .topbar { position: sticky; }
+    /* ============================================================
+       SHORT REST MODAL
+       ============================================================ */
+    .sr-overlay { position: fixed; inset: 0; z-index: 9500; background: rgba(5,3,8,0.78); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .sr-modal { width: min(560px, 100%); max-height: 90vh; overflow-y: auto; background: linear-gradient(180deg, #221a2b, #130f18); border: 2px solid var(--border-gold); border-radius: 8px; padding: 16px 18px; box-shadow: 0 0 0 1px #000, 0 18px 50px rgba(0,0,0,0.9), inset 0 0 30px rgba(140,106,50,0.12); }
+    .sr-modal h3 { font-family: var(--font-display); color: var(--gold-bright); margin: 0 0 2px 0; font-size: 1.2rem; }
+    .sr-sub { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 10px; }
+    .sr-sec { border-top: 1px solid var(--border-dim); padding: 10px 0 4px 0; margin-top: 8px; }
+    .sr-sec h4 { margin: 0 0 6px 0; font-family: var(--font-heading); font-size: 0.9rem; color: var(--gold-mid); letter-spacing: 0.5px; }
+    .sr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.86rem; }
+    .sr-log { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .sr-effects { margin: 0; padding-left: 18px; font-size: 0.84rem; line-height: 1.45; }
+    .sr-effects li.note { color: var(--text-dim); font-style: italic; }
+    .sr-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    /* ============================================================
+       GOTHIC DICE ROLLER
+       ============================================================ */
+    .dice-roller { margin-top: 10px; padding: 8px 8px 9px; position: relative;
+      background: radial-gradient(ellipse at top, rgba(109,76,168,0.18), transparent 65%), linear-gradient(180deg, #19131f, #0d0a11);
+      border: 2px solid var(--border-gold); border-radius: 4px;
+      box-shadow: inset 0 0 0 1px #000, inset 0 0 22px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.6); }
+    .dice-roller::before, .dice-roller::after { content: '✠'; position: absolute; top: -9px; color: var(--gold-mid); background: var(--bg-panel); font-size: 0.8rem; line-height: 1; padding: 0 3px; }
+    .dice-roller::before { left: 10px; } .dice-roller::after { right: 10px; }
+    .dice-title { text-align: center; font-family: 'UnifrakturCook', 'Cinzel Decorative', serif; font-size: 1.25rem; color: var(--gold-bright); letter-spacing: 1px; text-shadow: 0 0 8px rgba(201,42,52,0.5), 0 1px 0 #000; margin-bottom: 5px; }
+    .dice-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-bottom: 6px; }
+    .dice-pick { cursor: pointer; border: 1px solid var(--border-dim); background: #120e17; color: var(--text-muted); border-radius: 3px; padding: 4px 0 3px; font-family: var(--font-heading); font-size: 0.66rem; font-weight: 700; transition: all .15s; }
+    .dice-pick:hover { border-color: var(--gold-mid); color: var(--gold-bright); }
+    .dice-pick.active { background: linear-gradient(180deg, #3a1218, #1c080c); border-color: var(--crimson-bright); color: var(--gold-bright); box-shadow: 0 0 8px rgba(201,42,52,0.55); }
+    .dice-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+    .dice-ctl .stepper { grid-column: 1; justify-self: stretch; }
+    .dice-ctl .btn { width: 100%; box-sizing: border-box; white-space: nowrap; }
+    .dice-ctl .stepper { flex: 0 0 auto; }
+    .dice-ctl .btn { padding: 4px 7px; font-size: 0.72rem; font-family: var(--font-heading); }
+    .dice-tray { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; padding: 6px; height: 176px; box-sizing: border-box;
+      background: repeating-linear-gradient(45deg, #0b080e 0 6px, #0e0a12 6px 12px); border: 1px solid #2c2236; border-radius: 3px; box-shadow: inset 0 0 18px #000; }
+    .dice-empty { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'UnifrakturCook', serif; color: var(--text-dim); font-size: 0.95rem; }
+    .die { position: relative; cursor: pointer; width: 100%; aspect-ratio: 1; max-height: 100%; justify-self: center; align-self: center; background: linear-gradient(145deg, #f0d28a, #8c6a32 55%, #5a3f16); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.9)); }
+    .die .die-in { position: absolute; inset: 2px; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-weight: 800; font-size: 0.95rem; color: #ede6d6; text-shadow: 0 1px 2px #000; }
+    .die:hover { filter: drop-shadow(0 0 6px rgba(224,184,104,0.9)); }
+    .die.rolling { animation: dieTumble 0.85s cubic-bezier(.3,.7,.4,1) both; cursor: default; }
+    @keyframes dieTumble {
+      0% { transform: translateY(-34px) rotate(0) scale(0.6); opacity: 0; }
+      25% { transform: translateY(4px) rotate(220deg) scale(1.12); opacity: 1; }
+      50% { transform: translateY(-9px) rotate(430deg) scale(0.95); }
+      75% { transform: translateY(2px) rotate(620deg) scale(1.05); }
+      100% { transform: translateY(0) rotate(720deg) scale(1); }
+    }
+    .die.landed { animation: dieLand 0.4s ease-out; }
+    @keyframes dieLand { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+    .die.max .die-in { color: #ffe9a8; text-shadow: 0 0 8px #e0b868, 0 0 2px #000; }
+    .die.max { filter: drop-shadow(0 0 7px rgba(224,184,104,0.95)); }
+    .die.min .die-in { color: #ff7c85; text-shadow: 0 0 8px #c92a34, 0 0 2px #000; }
+    .die.min { filter: drop-shadow(0 0 6px rgba(201,42,52,0.9)); }
+    .die-d20, .die-d20 .die-in { clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
+    .die-d12, .die-d12 .die-in { clip-path: polygon(50% 0, 80% 10%, 97% 38%, 97% 62%, 80% 90%, 50% 100%, 20% 90%, 3% 62%, 3% 38%, 20% 10%); }
+    .die-d10, .die-d10 .die-in { clip-path: polygon(50% 0, 96% 40%, 50% 100%, 4% 40%); }
+    .die-d8,  .die-d8  .die-in { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+    .die-d6,  .die-d6  .die-in { clip-path: polygon(10% 10%, 90% 10%, 90% 90%, 10% 90%); }
+    .die-d4,  .die-d4  .die-in { clip-path: polygon(50% 6%, 96% 92%, 4% 92%); }
+    .die-d4 .die-in { padding-top: 22%; }
+    .die-d10 .die-in, .die-d8 .die-in { font-size: 0.85rem; }
+    .die-d20 .die-in { background: radial-gradient(circle at 35% 30%, #3b1b52, #150a1f 75%); }
+    .die-d12 .die-in { background: radial-gradient(circle at 35% 30%, #1d4b36, #08180f 75%); }
+    .die-d10 .die-in { background: radial-gradient(circle at 35% 30%, #5a1119, #1c0508 75%); }
+    .die-d8  .die-in { background: radial-gradient(circle at 35% 30%, #4a3a1a, #17110a 75%); }
+    .die-d6  .die-in { background: radial-gradient(circle at 35% 30%, #1f3552, #0a121c 75%); }
+    .die-d4  .die-in { background: radial-gradient(circle at 35% 30%, #4a2a4a, #160b16 75%); }
+    .dice-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-top: 6px; padding: 4px 8px; background: #0b080e; border: 1px solid #2c2236; border-radius: 3px; }
+    .dice-total .lbl { font-family: var(--font-heading); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .dice-total .val { font-family: 'UnifrakturCook', serif; font-size: 1.6rem; color: var(--gold-bright); text-shadow: 0 0 10px rgba(201,42,52,0.6); line-height: 1; }
+    .dice-total .val { order: 2; }
+    .dice-total .brk { order: 3; flex: 0 0 100%; font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-dim); text-align: left; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+    /* ============================================================
+       JOURNAL SUB-TABS + TAROKKA TABLE
+       ============================================================ */
+    .jr-subtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .jr-subtab { cursor: pointer; font-family: var(--font-heading); font-size: 0.9rem; letter-spacing: 0.5px; padding: 7px 18px; color: var(--text-muted); background: #1b1621; border: 1px solid var(--border-dim); border-bottom: 2px solid var(--border-dim); border-radius: 6px 6px 0 0; }
+    .jr-subtab:hover { color: var(--gold-bright); }
+    .jr-subtab.active { color: var(--gold-bright); background: linear-gradient(180deg, #3a2417, #2a190e); border-color: var(--border-gold); border-bottom-color: var(--gold-bright); font-weight: 700; }
+
+    .tarot-table { position: relative; border-radius: 14px; padding: 16px 18px 24px; border: 3px solid #1d1008;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(224,184,104,0.16), transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.6), transparent 60%),
+        repeating-linear-gradient(35deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 5px),
+        linear-gradient(160deg, #2a0f3a 0%, #1a0a26 55%, #0f0617 100%);
+      box-shadow: inset 0 0 0 3px rgba(224,184,104,0.35), inset 0 0 0 7px #1a0a26, inset 0 0 0 9px rgba(224,184,104,0.2), inset 0 0 70px rgba(0,0,0,0.8), var(--shadow-deep); }
+    .tarot-table::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -13px; height: 12px;
+      background: repeating-linear-gradient(90deg, #c9a24f 0 3px, transparent 3px 8px); border-radius: 0 0 6px 6px; opacity: 0.7; pointer-events: none; }
+    .tarot-head { text-align: center; margin-bottom: 12px; }
+    .tarot-head .t-title { font-family: 'UnifrakturCook', 'Cinzel Decorative', serif; font-size: 1.9rem; color: #e8c98a; text-shadow: 0 0 14px rgba(224,184,104,0.45), 0 2px 0 #000; }
+    .tarot-head .t-orn { color: var(--gold-mid); letter-spacing: 10px; font-size: 0.85rem; opacity: 0.85; }
+    .tarot-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; padding: 8px 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(224,184,104,0.3); border-radius: 8px; }
+    .tarot-bar input[type=text] { background: rgba(0,0,0,0.45); border: 1px solid rgba(224,184,104,0.35); color: #e8dfcc; border-radius: 4px; padding: 4px 8px; font-size: 0.82rem; width: 150px; }
+    .tarot-cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
+    .tarot-cat { display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.4); border: 1px solid rgba(224,184,104,0.4); border-radius: 14px; padding: 2px 4px 2px 10px; }
+    .tarot-cat input { background: transparent !important; border: none !important; color: #e8c98a !important; font-family: var(--font-heading); font-size: 0.8rem; width: 110px; padding: 2px 2px !important; box-shadow: none !important; }
+    .tarot-cat input:focus { border-bottom: 1px dashed var(--gold-mid) !important; }
+    .tarot-cat button { background: transparent; border: none; color: #b5454b; cursor: pointer; font-size: 0.95rem; padding: 0 5px; }
+    .tarot-cat button:hover { color: #ff7c85; }
+    .tarot-group-head { font-family: 'UnifrakturCook', serif; font-size: 1.35rem; color: #e8c98a; text-align: center; margin: 18px 0 10px; text-shadow: 0 1px 0 #000; display: flex; align-items: center; gap: 12px; }
+    .tarot-group-head::before, .tarot-group-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(224,184,104,0.6), transparent); }
+    .tarot-group-head small { font-family: var(--font-heading); font-size: 0.7rem; color: var(--text-muted); }
+    .tarot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 760px) { .tarot-grid { grid-template-columns: 1fr; } }
+    .tarot-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 12px;
+      background: linear-gradient(180deg, #ecdcb8, #d4bd8f); color: #2b1a0c; border: 2px solid #6e4c23; border-radius: 8px;
+      box-shadow: 0 0 0 2px #1d1008, 0 0 0 4px rgba(224,184,104,0.55), 0 10px 20px rgba(0,0,0,0.7), inset 0 0 22px rgba(84,53,22,0.35); transition: transform .2s; }
+    .tarot-card:nth-child(3n+1) { transform: rotate(-0.8deg); }
+    .tarot-card:nth-child(3n+2) { transform: rotate(0.5deg); }
+    .tarot-card:nth-child(3n) { transform: rotate(-0.3deg); }
+    .tarot-card:hover { transform: rotate(0) translateY(-3px); }
+    .tarot-img { position: relative; aspect-ratio: 2 / 3; border: 2px solid #6e4c23; border-radius: 4px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #3a2350, #130a1c); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px rgba(224,184,104,0.5), inset 0 0 20px rgba(0,0,0,0.6); }
+    .tarot-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tarot-img .ph { text-align: center; color: #c9a24f; font-family: var(--font-heading); font-size: 0.8rem; opacity: 0.85; padding: 10px; }
+    .tarot-img .ph b { display: block; font-size: 2rem; margin-bottom: 4px; }
+    .tarot-upload { position: absolute; right: 5px; bottom: 5px; cursor: pointer; font-family: var(--font-heading); font-size: 0.68rem; background: rgba(15,8,22,0.85); color: #e8c98a; border: 1px solid #c9a24f; border-radius: 10px; padding: 2px 9px; }
+    .tarot-upload:hover { background: #3a1218; }
+    .tarot-card textarea, .tarot-card input[type=text], .tarot-card select { width: 100%; box-sizing: border-box; background: rgba(255,250,235,0.55) !important; color: #2b1a0c !important; border: 1px solid rgba(110,76,35,0.5) !important; border-radius: 3px; font-family: var(--font-body, 'Crimson Text', serif); font-size: 0.95rem; padding: 4px 6px; }
+    .tarot-card textarea { min-height: 78px; resize: vertical; line-height: 1.3; }
+    .tarot-card .t-lbl { font-family: var(--font-heading); font-size: 0.64rem; letter-spacing: 1px; text-transform: uppercase; color: #6e4c23; margin: 0 0 -3px 2px; }
+    .tarot-card .t-ans { font-style: italic; font-weight: 600; font-size: 0.9rem; }
+    .tarot-card .t-row { display: flex; gap: 5px; align-items: center; }
+    .tarot-card .t-row select { font-size: 0.78rem; padding: 2px 4px; }
+    .tarot-del { background: #7a1c1c; color: #fff; border: 1px solid #b5454b; border-radius: 4px; font-size: 0.72rem; cursor: pointer; padding: 3px 7px; font-family: var(--font-heading); }
+    .tarot-empty { text-align: center; color: var(--text-muted); font-style: italic; padding: 30px 10px; }
+
   </style>
 </head>
 <body>
@@ -2838,6 +2967,14 @@ const AUTOMATIC_CLASS_FEATURES_55 = [
     maxUses: (st) => Math.max(1, st.mods.wis),
     reset: 'Long Rest',
     desc: 'As a Bonus Action, become Invisible until the end of your next turn (WIS mod uses per Long Rest).'
+  },
+
+  {
+    id: 'auto_sorc_restore', charClass: 'Sorcerer', minLevel: 5,
+    name: 'Sorcerous Restoration',
+    maxUses: () => 1,
+    reset: 'Long Rest',
+    desc: 'When you finish a Short Rest, you can regain expended Sorcery Points up to half your Sorcerer level (rounded down). Once used, you can’t do so again until you finish a Long Rest.'
   },
 
   // --- WIZARD ---
@@ -3756,6 +3893,7 @@ const DEFAULT_STATE = {
       desc: 'Strange violet mist has been seeping from the sealed ossuary beneath the ruined abbey. Investigate the crypts before the new moon.'
     }
   ],
+  tarot: { categories: [], cards: [] },
   chronicle: {
     pdfUrl: ''
   },
@@ -3818,6 +3956,8 @@ let uiState = {
   activePrimary: 'p1',   // 'p1' | 'p2' | 'journal' | 'characters' | 'locations' | 'history' | 'clock' | 'map' | 'partyInventory' | 'spells' | 'rules' | 'chronicle'
   activeSub: 'character', // 'character' | 'biography' | 'inventory' | 'levelup' | 'sidepick'
   journalFilter: 'All',
+  journalTab: 'quests',   // 'quests' | 'tarot'
+  tarotGroup: false,
   selectedCharacterId: null,
   editingCharacterId: null,
   renamingCharId: null,
@@ -3986,6 +4126,24 @@ function normalizeClock(raw) {
   };
 }
 
+function normalizeTarot(raw) {
+  const obj = (raw && typeof raw === 'object') ? raw : {};
+  const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+  return {
+    categories: toArr(obj.categories).filter(Boolean).map(c => ({
+      id: c.id || ('tc_' + Date.now() + Math.random()),
+      name: c.name ?? ''
+    })),
+    cards: toArr(obj.cards).filter(Boolean).map(c => ({
+      id: c.id || ('tk_' + Date.now() + Math.random()),
+      img: c.img || '',
+      desc: c.desc || '',
+      answer: c.answer || '',
+      catId: c.catId || ''
+    }))
+  };
+}
+
 /* ============================================================================
    4. REAL-TIME FIREBASE + LOCALSTORAGE AUTO-SAVE ENGINE
    ============================================================================ */
@@ -4018,6 +4176,7 @@ function loadLocalCacheIntoState() {
       state.locations = normalizeLocations(state.locations);
       state.locationOrder = Array.isArray(state.locationOrder) ? state.locationOrder : Object.values(state.locationOrder || {});
       state.clock = normalizeClock(state.clock);
+      state.tarot = normalizeTarot(state.tarot);
     }
   } catch (e) { console.warn('Local cache read skipped:', e); }
 }
@@ -4125,10 +4284,13 @@ function startDatabaseSync(user) {
     state.locations = normalizeLocations(val.locations);
     state.locationOrder = Array.isArray(val.locationOrder) ? val.locationOrder : Object.values(val.locationOrder || {});
     state.clock = normalizeClock(val.clock);
+    state.tarot = normalizeTarot(val.tarot);
     safeLocalSave();
     const activeEl = document.activeElement;
     if (activeEl && activeEl.id === 'party-inventory-textarea') {
       // Keep the notes field untouched while it is being typed in
+    } else if (activeEl && activeEl.classList && activeEl.classList.contains('tarot-field')) {
+      // Keep tarot text fields untouched while being typed in
     } else if (activeEl && activeEl.id === 'spell-search-input') {
       // Keep active spell search input intact while typing
     } else {
@@ -5109,18 +5271,28 @@ function renderPlayerCharacter(pKey) {
         </div>
 
         ${abilitiesHtml}
+
+        ${renderDiceRoller()}
       </section>
 
       <!-- COLUMN 2: MIDDLE COMBAT, SPELLS & CLASS RESOURCES -->
       <section class="panel">
         <div class="panel-title" style="margin-bottom:8px;">
           <span>Combat Vitals & Spellbook</span>
+          <span style="display:inline-flex;gap:5px;">
+          <button type="button" class="btn btn-sm"
+                  onclick="openShortRest('${pKey}')"
+                  onmouseenter="showTooltip(event, 'Short Rest (D&D 5.5e Rules)', '1 Hour of Rest', 'Spend Hit Dice to heal (roll the die + CON modifier each), then regain class resources that recharge on a Short Rest: Barbarian Rage (1), Bard Bardic Inspiration (Lvl 5+), Cleric & Paladin Channel Divinity (1), Druid Wild Shape (1), Fighter Second Wind/Action Surge, Monk Focus Points, Warlock Pact Magic slots, Wizard Arcane Recovery, Sorcerer Sorcerous Restoration (Lvl 5+).')"
+                  onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+            ☀ Short Rest
+          </button>
           <button type="button" class="btn btn-sm btn-crimson"
                   onclick="performLongRest('${pKey}')"
                   onmouseenter="showTooltip(event, 'Long Rest (D&D 5.5e Rules)', '8 Hours of Rest', 'Fully restores Hit Points to maximum, removes Temporary HP, recovers spent Hit Point Dice (up to half your total, minimum 1), restores ALL Spell Slots, recharges your Class Resource, and clears Death Saves.')"
                   onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
             🌙 Long Rest
           </button>
+          </span>
         </div>
 
         ${(() => {
@@ -6515,6 +6687,17 @@ function sanitizeJournalHtml(html) {
 }
 
 function renderJournalPage() {
+  const tab = uiState.journalTab === 'tarot' ? 'tarot' : 'quests';
+  return `
+    <div class="jr-subtabs">
+      <button class="jr-subtab ${tab === 'quests' ? 'active' : ''}" onclick="uiState.journalTab='quests'; renderAll();">📜 Quest Journal</button>
+      <button class="jr-subtab ${tab === 'tarot' ? 'active' : ''}" onclick="uiState.journalTab='tarot'; renderAll();">🔮 Tarokka Readings</button>
+    </div>
+    ${tab === 'tarot' ? renderTarotPage() : renderQuestJournal()}
+  `;
+}
+
+function renderQuestJournal() {
   const quests = state.journal || [];
   let filtered = quests;
   if (uiState.journalFilter === 'HideCompletedFailed') {
@@ -7263,11 +7446,6 @@ function renderHistoryPage() {
                        placeholder="Year Name / Number..."
                        title="Click to edit year"
                        onchange="updateHistoryYear(${eraIdx}, ${yrIdx}, 'label', this.value)" />
-                <input type="text" class="year-inline-note" style="flex:1;min-width:180px;color:var(--text-muted);"
-                       value="${escapeHtml(yr.note || '')}"
-                       placeholder="Optional year subtitle or theme..."
-                       title="Click to edit year subtitle"
-                       onchange="updateHistoryYear(${eraIdx}, ${yrIdx}, 'note', this.value)" />
               </div>
               <div style="display:inline-flex;gap:4px;">
                 <button class="btn btn-sm" title="Move Year Earlier" onclick="moveHistoryYear(${eraIdx}, ${yrIdx}, -1)">↑ Year</button>
@@ -8355,6 +8533,534 @@ function importCampaignJSON(event) {
     }
   };
   reader.readAsText(file);
+}
+
+
+/* ============================================================================
+   SHORT REST (D&D 5.5e / 2024 rules)
+   ============================================================================ */
+let srState = null;
+
+function srTrackerAvailable(p, id) {
+  const t = p.featureTrackers && p.featureTrackers[id];
+  return t === undefined || Number(t) > 0;
+}
+
+function getShortRestPlan(p, st) {
+  const lu = p.levelUp, cls = lu.charClass, lvl = st.level;
+  const resMax = Number(lu.resourceMax) || 0;
+  const effects = [];   // { text, fn(pp) }
+  const notes = [];
+  const cur = () => Number(p.resourceCurrent) || 0;
+
+  const addRes = (n, label) => {
+    if (resMax <= 0) return;
+    const gain = Math.min(n, resMax - cur());
+    effects.push({
+      text: gain > 0 ? `${label}: regain ${gain} use${gain > 1 ? 's' : ''} (${cur()} → ${cur() + gain} / ${resMax})` : `${label}: already full`,
+      fn: pp => { pp.resourceCurrent = Math.min(resMax, (Number(pp.resourceCurrent) || 0) + n); }
+    });
+  };
+  const fullRes = (label) => {
+    if (resMax <= 0) return;
+    effects.push({
+      text: cur() < resMax ? `${label}: fully restored (${cur()} → ${resMax} / ${resMax})` : `${label}: already full`,
+      fn: pp => { pp.resourceCurrent = resMax; }
+    });
+  };
+
+  switch (cls) {
+    case 'Barbarian': addRes(1, 'Rage'); break;
+    case 'Bard':
+      if (lvl >= 5) fullRes('Bardic Inspiration (Font of Inspiration)');
+      else notes.push('Bardic Inspiration only returns on a Long Rest until you reach Level 5 (Font of Inspiration).');
+      break;
+    case 'Cleric': addRes(1, 'Channel Divinity'); break;
+    case 'Druid': addRes(1, 'Wild Shape'); break;
+    case 'Fighter': fullRes('Second Wind & Action Surge'); break;
+    case 'Monk': fullRes('Focus Points'); break;
+    case 'Paladin':
+      addRes(1, 'Channel Divinity');
+      notes.push('Lay on Hands pool is restored on a Long Rest only.');
+      break;
+    case 'Ranger':
+      if (lvl >= 10) notes.push('Tireless (Lvl 10): you may remove 1 Exhaustion level after this Short Rest (track Exhaustion manually).');
+      break;
+    case 'Rogue':
+      if (lvl >= 20) notes.push('Stroke of Luck (Lvl 20) is available again after a Short Rest.');
+      break;
+    case 'Warlock': {
+      const usedTotal = (p.slotsUsed || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      effects.push({
+        text: usedTotal > 0 ? `Pact Magic: all ${usedTotal} expended slot${usedTotal > 1 ? 's' : ''} restored` : 'Pact Magic: all slots already available',
+        fn: pp => { pp.slotsUsed = [0,0,0,0,0,0,0,0,0]; }
+      });
+      break;
+    }
+    case 'Wizard':
+      if (lvl >= 5) notes.push('Memorize Spell (Lvl 5): you may swap one prepared spell for another from your spellbook.');
+      if (lvl >= 20) notes.push('Signature Spells (Lvl 20): both free casts are available again.');
+      break;
+  }
+
+  // Auto-tracked class / subclass features that recharge on a Short Rest
+  for (const af of getUnlockedAutoFeatures(p, st)) {
+    const max = af.maxUses(st);
+    if (max <= 0) continue;
+    const rs = String(af.reset || '');
+    const shortRecharge = /^Short/i.test(rs) || (af.id === 'auto_cl_light_flare' && lvl >= 6);
+    if (!shortRecharge) continue;
+    const curUses = p.featureTrackers && p.featureTrackers[af.id] !== undefined ? Number(p.featureTrackers[af.id]) : max;
+    effects.push({
+      text: curUses < max ? `${af.name}: restored (${curUses} → ${max} / ${max})` : `${af.name}: already full`,
+      fn: pp => { if (pp.featureTrackers) delete pp.featureTrackers[af.id]; }
+    });
+  }
+
+  // Interactive options
+  const opts = {};
+  if (cls === 'Wizard' && lvl >= 1 && srTrackerAvailable(p, 'auto_wiz_ar')) {
+    const budget = Math.ceil(lvl / 2);
+    const used = (p.slotsUsed || []).map((u, i) => (st.maxSlots[i] > 0 ? Math.min(Number(u) || 0, st.maxSlots[i]) : 0));
+    opts.arecovery = { budget, used };
+  }
+  if (cls === 'Sorcerer' && lvl >= 5 && srTrackerAvailable(p, 'auto_sorc_restore') && resMax > 0) {
+    const gain = Math.min(Math.floor(lvl / 2), resMax - cur());
+    opts.sorc = { gain, max: Math.floor(lvl / 2) };
+  }
+  return { effects, notes, opts };
+}
+
+function openShortRest(pKey) {
+  srState = { pKey, log: [], ar: [0,0,0,0,0], useSorc: true, rolled: 0 };
+  renderShortRestModal();
+}
+
+function closeShortRest() {
+  srState = null;
+  const el = document.getElementById('short-rest-overlay');
+  if (el) el.remove();
+}
+
+function renderShortRestModal() {
+  if (!srState) return;
+  const p = state.players[srState.pKey];
+  const st = calcCharacterStats(p);
+  const lu = p.levelUp;
+  const plan = getShortRestPlan(p, st);
+  const maxHp = Math.max(1, Number(lu.maxHp) || 1);
+  const hp = Math.max(0, Number(p.hpCurrent) || 0);
+  const hdLeft = Math.max(0, st.level - (Number(p.hitDiceUsed) || 0));
+  const conMod = st.mods.con;
+
+  let hdHtml = `
+    <div class="sr-sec">
+      <h4>Hit Dice</h4>
+      <div class="sr-row">
+        <span>HP: <strong>${hp} / ${maxHp}</strong></span>
+        <span>Hit Dice left: <strong>${hdLeft} × ${escapeHtml(st.clsInfo.hitDie)}</strong></span>
+        <span>CON ${formatSigned(conMod)}</span>
+      </div>
+      <div class="sr-row">
+        <button class="btn btn-sm btn-crimson" ${hdLeft <= 0 || hp >= maxHp ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''} onclick="srRollHitDie()">🎲 Spend a Hit Die</button>
+        <span style="color:var(--text-dim);font-size:0.78rem;">Roll ${escapeHtml(st.clsInfo.hitDie)} ${formatSigned(conMod)} and heal that many HP. Repeat as desired.</span>
+      </div>
+      ${srState.log.length ? `<div class="sr-log">${srState.log.map(escapeHtml).join('<br>')}</div>` : ''}
+    </div>`;
+
+  let optHtml = '';
+  const A = plan.opts.arecovery;
+  if (A) {
+    const spent = srState.ar.reduce((s, c, i) => s + c * (i + 1), 0);
+    const rows = [0,1,2,3,4].map(i => {
+      const lvl = i + 1;
+      if (!A.used[i]) return '';
+      const canPlus = srState.ar[i] < A.used[i] && spent + lvl <= A.budget;
+      return `<div class="sr-row">
+        <span style="min-width:120px;">Level ${lvl} slot <span style="color:var(--text-dim);">(${A.used[i]} expended)</span></span>
+        ${renderStepper(srState.ar[i], `srAdjustAr(${i}, -1)`, canPlus ? `srAdjustAr(${i}, 1)` : 'void(0)')}
+      </div>`;
+    }).join('');
+    optHtml += `
+      <div class="sr-sec">
+        <h4>Arcane Recovery <span style="color:var(--text-dim);font-weight:400;">(once per Long Rest)</span></h4>
+        <div class="sr-sub" style="margin-bottom:6px;">Recover slots with combined level up to <strong>${A.budget}</strong> (half Wizard level, rounded up). No slot of 6th level or higher. Used: <strong>${spent} / ${A.budget}</strong></div>
+        ${rows || '<div class="sr-sub">No expended slots of 1st–5th level to recover.</div>'}
+      </div>`;
+  }
+  if (plan.opts.sorc) {
+    const S = plan.opts.sorc;
+    optHtml += `
+      <div class="sr-sec">
+        <h4>Sorcerous Restoration <span style="color:var(--text-dim);font-weight:400;">(once per Long Rest)</span></h4>
+        <label class="sr-row" style="cursor:pointer;">
+          <input type="checkbox" ${srState.useSorc ? 'checked' : ''} onchange="srState.useSorc=this.checked; renderShortRestModal();" />
+          Regain ${S.gain} Sorcery Point${S.gain === 1 ? '' : 's'} (up to ${S.max} = half Sorcerer level, rounded down)
+        </label>
+      </div>`;
+  }
+
+  const effHtml = (plan.effects.length || plan.notes.length) ? `
+    <div class="sr-sec">
+      <h4>Class Recovery on Finishing</h4>
+      <ul class="sr-effects">
+        ${plan.effects.map(e => `<li>${escapeHtml(e.text)}</li>`).join('')}
+        ${plan.notes.map(n => `<li class="note">${escapeHtml(n)}</li>`).join('')}
+      </ul>
+    </div>` : `
+    <div class="sr-sec"><div class="sr-sub">${escapeHtml(lu.charClass)} has no resources that recharge on a Short Rest (other than Hit Dice).</div></div>`;
+
+  const html = `
+    <div class="sr-modal">
+      <h3>☀ Short Rest — ${escapeHtml(lu.name)}</h3>
+      <div class="sr-sub">${escapeHtml(lu.charClass)} • Level ${st.level} • 1 hour of light activity (D&D 5.5e)</div>
+      ${hdHtml}
+      ${optHtml}
+      ${effHtml}
+      <div class="sr-actions">
+        <button class="btn btn-sm" onclick="closeShortRest()">Close (keep Hit Dice rolls)</button>
+        <button class="btn btn-sm btn-crimson" onclick="finishShortRest()">Finish Short Rest</button>
+      </div>
+    </div>`;
+
+  let ov = document.getElementById('short-rest-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'short-rest-overlay';
+    ov.className = 'sr-overlay';
+    ov.addEventListener('mousedown', e => { if (e.target === ov) closeShortRest(); });
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = html;
+}
+
+function srRollHitDie() {
+  if (!srState) return;
+  const p = state.players[srState.pKey];
+  const st = calcCharacterStats(p);
+  const maxHp = Math.max(1, Number(p.levelUp.maxHp) || 1);
+  const hdLeft = Math.max(0, st.level - (Number(p.hitDiceUsed) || 0));
+  if (hdLeft <= 0 || (Number(p.hpCurrent) || 0) >= maxHp) return;
+  const sides = parseInt(String(st.clsInfo.hitDie).replace(/\D/g, ''), 10) || 8;
+  const roll = rollSides(sides);
+  const heal = Math.max(0, roll + st.mods.con);
+  const before = Number(p.hpCurrent) || 0;
+  p.hpCurrent = Math.min(maxHp, before + heal);
+  p.hitDiceUsed = (Number(p.hitDiceUsed) || 0) + 1;
+  srState.log.push(`${st.clsInfo.hitDie}: rolled ${roll} ${formatSigned(st.mods.con)} = ${heal} HP  (${before} → ${p.hpCurrent})`);
+  saveState(`players/${srState.pKey}`, p);
+  renderAll();
+  renderShortRestModal();
+}
+
+function srAdjustAr(i, d) {
+  if (!srState) return;
+  srState.ar[i] = Math.max(0, srState.ar[i] + d);
+  renderShortRestModal();
+}
+
+function finishShortRest() {
+  if (!srState) return;
+  const pKey = srState.pKey;
+  const p = state.players[pKey];
+  const st = calcCharacterStats(p);
+  const plan = getShortRestPlan(p, st);
+  if (!p.featureTrackers || typeof p.featureTrackers !== 'object') p.featureTrackers = {};
+
+  plan.effects.forEach(e => e.fn(p));
+
+  const A = plan.opts.arecovery;
+  if (A) {
+    const spent = srState.ar.reduce((s, c, i) => s + c * (i + 1), 0);
+    if (spent > 0 && spent <= A.budget) {
+      srState.ar.forEach((c, i) => { if (c > 0) p.slotsUsed[i] = Math.max(0, (Number(p.slotsUsed[i]) || 0) - c); });
+      p.featureTrackers.auto_wiz_ar = 0;
+    }
+  }
+  if (plan.opts.sorc && srState.useSorc && plan.opts.sorc.gain > 0) {
+    p.resourceCurrent = Math.min(Number(p.levelUp.resourceMax) || 0, (Number(p.resourceCurrent) || 0) + plan.opts.sorc.gain);
+    p.featureTrackers.auto_sorc_restore = 0;
+  }
+
+  saveState(`players/${pKey}`, p);
+  closeShortRest();
+  renderAll();
+  showToast('Short Rest complete ✓');
+}
+
+/* ============================================================================
+   GOTHIC DICE ROLLER
+   ============================================================================ */
+const DICE_TYPES = [20, 12, 10, 8, 6, 4];
+const MAX_DICE = 12;   // 4 x 3 tray keeps the panel rectangular
+let diceState = { sides: 20, count: 1, tray: [], nextId: 1 };
+
+function rollSides(n) {
+  try {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return (a[0] % n) + 1;
+  } catch (e) { return Math.floor(Math.random() * n) + 1; }
+}
+
+function renderDiceRoller() {
+  return `<div class="dice-roller" id="dice-roller">${renderDiceInner()}</div>`;
+}
+
+function dieExtraClass(d) {
+  if (d.anim) return '';
+  if (d.value === d.sides) return ' max';
+  if (d.value === 1 && d.sides > 1) return ' min';
+  return '';
+}
+
+function diceTotalHtml() {
+  const t = diceState.tray;
+  if (!t.length) return `<span class="lbl">Total</span><span class="brk"></span><span class="val">—</span>`;
+  if (t.some(d => d.anim)) return `<span class="lbl">Total</span><span class="brk">the bones tumble…</span><span class="val">…</span>`;
+  const sum = t.reduce((s, d) => s + d.value, 0);
+  const groups = {};
+  t.forEach(d => { (groups[d.sides] = groups[d.sides] || []).push(d.value); });
+  const brk = DICE_TYPES.filter(s => groups[s]).map(s => `d${s}: ${groups[s].join('+')}`).join(' · ');
+  return `<span class="lbl">Total</span><span class="brk" title="${escapeHtml(brk)}">${escapeHtml(brk)}</span><span class="val">${sum}</span>`;
+}
+
+function renderDiceInner() {
+  const picker = DICE_TYPES.map(s => `
+    <button type="button" class="dice-pick ${diceState.sides === s ? 'active' : ''}" onclick="diceSelect(${s})" title="Select d${s}">d${s}</button>`).join('');
+  const dice = diceState.tray.map(d => `
+    <div class="die die-d${d.sides}${dieExtraClass(d)}" data-die="${d.id}" onclick="diceReroll(${d.id})" title="d${d.sides} — click to reroll">
+      <div class="die-in">${d.value}</div>
+    </div>`).join('');
+  return `
+    <div class="dice-title">Fate’s Bones</div>
+    <div class="dice-picker">${picker}</div>
+    <div class="dice-ctl">
+      ${renderStepper(`<span style="white-space:nowrap;">${diceState.count}d${diceState.sides}</span>`, 'diceStep(-1)', 'diceStep(1)')}
+      <button type="button" class="btn btn-crimson" onclick="diceCast()">Cast</button>
+      <button type="button" class="btn" onclick="diceRerollAll()" title="Reroll every die">↻ All</button>
+      <button type="button" class="btn" onclick="diceClear()" title="Clear the tray">✕ Clear</button>
+    </div>
+    <div class="dice-tray" id="dice-tray">
+      ${dice || '<div class="dice-empty">Choose your bones<br>and cast them…</div>'}
+    </div>
+    <div class="dice-total" id="dice-total">${diceTotalHtml()}</div>`;
+}
+
+function refreshDice() {
+  const el = document.getElementById('dice-roller');
+  if (el) el.innerHTML = renderDiceInner();
+}
+
+function diceSelect(s) { diceState.sides = s; refreshDice(); }
+function diceStep(d) { diceState.count = Math.max(1, Math.min(MAX_DICE, diceState.count + d)); refreshDice(); }
+
+function diceCast() {
+  const room = MAX_DICE - diceState.tray.length;
+  if (room <= 0) { showToast('The tray is full — clear it or click a die to reroll.'); return; }
+  const n = Math.min(diceState.count, room);
+  const ids = [];
+  for (let i = 0; i < n; i++) {
+    const d = { id: diceState.nextId++, sides: diceState.sides, value: rollSides(diceState.sides), anim: true };
+    diceState.tray.push(d);
+    ids.push(d.id);
+  }
+  refreshDice();
+  ids.forEach((id, i) => animateDie(id, i * 70));
+}
+
+function diceReroll(id) {
+  const d = diceState.tray.find(x => x.id === id);
+  if (!d || d.anim) return;
+  d.value = rollSides(d.sides);
+  d.anim = true;
+  const el = document.querySelector(`.die[data-die="${id}"]`);
+  if (el) el.classList.remove('max', 'min');
+  updateDiceTotal();
+  animateDie(id, 0);
+}
+
+function diceRerollAll() {
+  const busy = diceState.tray.some(d => d.anim);
+  if (busy || !diceState.tray.length) return;
+  diceState.tray.forEach((d, i) => {
+    d.value = rollSides(d.sides);
+    d.anim = true;
+    const el = document.querySelector(`.die[data-die="${d.id}"]`);
+    if (el) el.classList.remove('max', 'min');
+    animateDie(d.id, i * 60);
+  });
+  updateDiceTotal();
+}
+
+function diceClear() { diceState.tray = []; refreshDice(); }
+
+function updateDiceTotal() {
+  const el = document.getElementById('dice-total');
+  if (el) el.innerHTML = diceTotalHtml();
+}
+
+function animateDie(id, delay) {
+  const d = diceState.tray.find(x => x.id === id);
+  if (!d) return;
+  const DUR = 850;
+  setTimeout(() => {
+    const el = document.querySelector(`.die[data-die="${id}"]`);
+    const inner = el ? el.querySelector('.die-in') : null;
+    let flick = null;
+    if (el && inner) {
+      el.classList.remove('landed');
+      void el.offsetWidth;            // restart CSS animation
+      el.classList.add('rolling');
+      flick = setInterval(() => { inner.textContent = Math.floor(Math.random() * d.sides) + 1; }, 70);
+    }
+    setTimeout(() => {
+      if (flick) clearInterval(flick);
+      d.anim = false;
+      const el2 = document.querySelector(`.die[data-die="${id}"]`);
+      if (el2) {
+        el2.classList.remove('rolling');
+        const in2 = el2.querySelector('.die-in');
+        if (in2) in2.textContent = d.value;
+        void el2.offsetWidth;
+        el2.classList.add('landed');
+        const x = dieExtraClass(d);
+        if (x.trim()) el2.classList.add(x.trim());
+      }
+      updateDiceTotal();
+    }, DUR);
+  }, delay || 0);
+}
+
+/* ============================================================================
+   TAROKKA READINGS (Journal sub-tab)
+   ============================================================================ */
+function saveTarot() {
+  state.tarot = normalizeTarot(state.tarot);
+  saveState('tarot', state.tarot);
+}
+
+function tarotCardHtml(c) {
+  const cats = state.tarot.categories;
+  return `
+    <div class="tarot-card">
+      <div class="tarot-img">
+        ${c.img ? `<img src="${escapeHtml(c.img)}" alt="Tarokka card" />` : `<div class="ph"><b>✦</b>No card drawn yet.<br>Upload a picture of the card.</div>`}
+        <label class="tarot-upload">${c.img ? 'Replace' : 'Upload'}
+          <input type="file" accept="image/*" style="display:none;"
+                 onchange="handleImageUpload(event, 700, (url) => updateTarotCard('${c.id}', 'img', url, true))" />
+        </label>
+      </div>
+      <div class="t-lbl">Reading</div>
+      <textarea class="tarot-field" placeholder="Describe the card and its meaning..."
+                onchange="updateTarotCard('${c.id}', 'desc', this.value)">${escapeHtml(c.desc)}</textarea>
+      <div class="t-lbl">Answer</div>
+      <input type="text" class="tarot-field t-ans" value="${escapeHtml(c.answer)}" placeholder="The answer in a few words..."
+             onchange="updateTarotCard('${c.id}', 'answer', this.value)" />
+      <div class="t-row">
+        <select title="Category" onchange="updateTarotCard('${c.id}', 'catId', this.value, true)">
+          <option value="">— No category —</option>
+          ${cats.map(k => `<option value="${k.id}" ${k.id === c.catId ? 'selected' : ''}>${escapeHtml(k.name || 'Untitled')}</option>`).join('')}
+        </select>
+        <button class="tarot-del" title="Remove this card" onclick="deleteTarotCard('${c.id}')">Discard</button>
+      </div>
+    </div>`;
+}
+
+function renderTarotPage() {
+  const T = state.tarot = normalizeTarot(state.tarot);
+  const grouped = !!uiState.tarotGroup;
+
+  let body = '';
+  if (T.cards.length === 0) {
+    body = '<div class="tarot-empty">The table is bare. Lay down your first card.</div>';
+  } else if (!grouped) {
+    body = `<div class="tarot-grid">${T.cards.map(tarotCardHtml).join('')}</div>`;
+  } else {
+    const sections = T.categories.map(k => ({ name: k.name || 'Untitled', cards: T.cards.filter(c => c.catId === k.id) }));
+    const known = new Set(T.categories.map(k => k.id));
+    const loose = T.cards.filter(c => !c.catId || !known.has(c.catId));
+    if (loose.length) sections.push({ name: 'Uncategorised', cards: loose });
+    body = sections.filter(s => s.cards.length).map(s => `
+      <div class="tarot-group-head"><span>${escapeHtml(s.name)} <small>(${s.cards.length})</small></span></div>
+      <div class="tarot-grid">${s.cards.map(tarotCardHtml).join('')}</div>`).join('');
+  }
+
+  return `
+    <div class="tarot-table">
+      <div class="tarot-head">
+        <div class="t-orn">☾ ✦ ☽ ✦ ☾</div>
+        <div class="t-title">The Reading Table</div>
+      </div>
+      <div class="tarot-bar">
+        <button class="jr-filter jr-add" onclick="addTarotCard()">+ Lay a Card</button>
+        <button class="jr-filter ${grouped ? 'active' : ''}" onclick="uiState.tarotGroup = !uiState.tarotGroup; renderAll();">
+          ${grouped ? '✓ Grouped by Category' : 'Group by Category'}
+        </button>
+        <input type="text" id="new-tarot-cat" placeholder="New category name..." onkeydown="if(event.key==='Enter'){addTarotCategory();}" />
+        <button class="jr-filter" onclick="addTarotCategory()">+ Add Category</button>
+      </div>
+      ${T.categories.length ? `
+        <div class="tarot-cats">
+          ${T.categories.map(k => `
+            <span class="tarot-cat">
+              <input type="text" value="${escapeHtml(k.name)}" title="Rename category"
+                     onchange="renameTarotCategory('${k.id}', this.value)" />
+              <button title="Delete category (cards are kept)" onclick="deleteTarotCategory('${k.id}')">✕</button>
+            </span>`).join('')}
+        </div>` : ''}
+      ${body}
+    </div>`;
+}
+
+function addTarotCard() {
+  state.tarot = normalizeTarot(state.tarot);
+  state.tarot.cards.push({ id: 'tk_' + Date.now() + Math.floor(Math.random() * 1000), img: '', desc: '', answer: '', catId: '' });
+  saveTarot();
+  renderAll();
+}
+
+function updateTarotCard(id, field, value, rerender = false) {
+  const c = state.tarot.cards.find(x => x.id === id);
+  if (!c || c[field] === value) return;
+  c[field] = value;
+  saveTarot();
+  if (rerender) renderAll();
+}
+
+function deleteTarotCard(id) {
+  if (!confirm('Discard this card from the table?')) return;
+  state.tarot.cards = state.tarot.cards.filter(x => x.id !== id);
+  saveTarot();
+  renderAll();
+}
+
+function addTarotCategory() {
+  const inp = document.getElementById('new-tarot-cat');
+  const name = (inp ? inp.value : '').trim();
+  if (!name) return;
+  state.tarot = normalizeTarot(state.tarot);
+  state.tarot.categories.push({ id: 'tc_' + Date.now() + Math.floor(Math.random() * 1000), name });
+  saveTarot();
+  renderAll();
+}
+
+function renameTarotCategory(id, val) {
+  const k = state.tarot.categories.find(x => x.id === id);
+  if (!k) return;
+  k.name = val.trim() || 'Untitled';
+  saveTarot();
+  renderAll();
+}
+
+function deleteTarotCategory(id) {
+  const k = state.tarot.categories.find(x => x.id === id);
+  if (!k) return;
+  if (!confirm(`Delete category “${k.name}”? Its cards stay on the table as uncategorised.`)) return;
+  state.tarot.categories = state.tarot.categories.filter(x => x.id !== id);
+  state.tarot.cards.forEach(c => { if (c.catId === id) c.catId = ''; });
+  saveTarot();
+  renderAll();
 }
 
 function renderAll() {
