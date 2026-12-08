@@ -8,7 +8,7 @@
   <!-- Dark Fantasy Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
   <!-- Firebase Realtime Database SDK (Compat for single-file reliability) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -787,9 +787,10 @@
         linear-gradient(180deg, #1a1421 0%, #0e0b12 100%);
       border: 1px solid var(--border-gold);
       border-radius: 8px;
-      height: 700px;
+      height: 820px;
       margin-bottom: 10px;
       overflow: hidden;
+      container-type: inline-size;
     }
 
     .doll-silhouette {
@@ -804,7 +805,7 @@
 
     .doll-slot {
       position: absolute;
-      width: 118px;
+      width: min(118px, 30cqw);
       transform: translate(-50%, -50%);
       background: rgba(18, 13, 24, 0.94);
       border: 1px solid var(--border-gold);
@@ -1388,6 +1389,19 @@
     /* ============================================================
        PAGE: CHARACTERS DIRECTORY (GROUPED BY LOCATION)
        ============================================================ */
+    .char-detail-panel {
+      position: sticky;
+      top: calc(var(--topbar-h, 110px) + 10px);
+      max-height: calc(100vh - var(--topbar-h, 110px) - 20px);
+      overflow-y: auto;
+    }
+    .char-detail-panel .panel-title {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #1b1621;
+    }
+    .char-detail-panel .char-selected-portrait { max-height: 40vh; }
     .characters-layout-3col {
       display: grid;
       grid-template-columns: 1fr minmax(360px, 460px);
@@ -2053,6 +2067,159 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    /* =====================================================================
+       GOTHIC OVERLAY - blood, bone, iron and candlelight
+       ===================================================================== */
+    :root {
+      --bg-void: #060408;
+      --bg-obsidian: #0c080f;
+      --bg-panel: #140e18;
+      --bg-card: #1b121f;
+      --bg-input: #0b070e;
+      --border-dim: #35202c;
+      --border-gold: #7a5a30;
+      --gold-bright: #d9b873;
+      --gold-mid: #a27d3f;
+      --crimson: #6f1019;
+      --crimson-bright: #b81f2c;
+      --arcane: #553a88;
+      --text-main: #e8dfcc;
+      --text-muted: #a89c8c;
+      --text-dim: #7a6c60;
+      --font-gothic: 'UnifrakturCook', 'Cinzel Decorative', serif;
+      --shadow-deep: 0 12px 34px rgba(0, 0, 0, 0.85);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(120, 18, 30, 0.28) 0%, rgba(120, 18, 30, 0) 55%),
+        radial-gradient(ellipse at 50% 120%, rgba(60, 30, 90, 0.22) 0%, rgba(60, 30, 90, 0) 60%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.4  0 0 0 0 0.35  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        var(--bg-void);
+      background-attachment: fixed;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%);
+    }
+
+    /* Top bar: iron band with a blood-red seam */
+    .topbar {
+      background: linear-gradient(180deg, #1a1020 0%, #0b070e 100%);
+      border-bottom: 1px solid #2a1a20;
+      box-shadow: 0 1px 0 var(--crimson), 0 6px 0 -3px #000, var(--shadow-deep);
+    }
+    .topbar-header { border-bottom: 1px solid rgba(122, 90, 48, 0.4); }
+    .brand h1 {
+      font-family: var(--font-gothic);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #e9d3a0;
+      text-shadow: 0 0 14px rgba(184, 31, 44, 0.55), 0 2px 2px #000;
+    }
+    .brand-sigil {
+      border-color: var(--crimson-bright);
+      background: radial-gradient(circle, #4a0f18, #0e070b);
+      box-shadow: 0 0 14px rgba(184, 31, 44, 0.55), inset 0 0 8px rgba(0,0,0,0.8);
+      color: #e9d3a0;
+    }
+
+    /* Tabs */
+    .nav-group-btn {
+      background: linear-gradient(180deg, #1d1322, #0e0911);
+      border-color: #3a2430;
+      letter-spacing: 0.6px;
+    }
+    .nav-group-btn:hover { border-color: var(--crimson-bright); color: #f0dcae; }
+    .nav-group-btn.active {
+      background: linear-gradient(180deg, #3a0f19, #170a10);
+      border-color: var(--gold-mid);
+      color: #f0dcae;
+      box-shadow: 0 -4px 16px rgba(184, 31, 44, 0.28), inset 0 1px 0 rgba(255, 220, 160, 0.15);
+    }
+    .subnav-bar { background: #0f0913; border-bottom: 1px solid #2a1a24; }
+    .subtab-btn { background: #0b070e; border-color: #35202c; }
+    .subtab-btn:hover { border-color: var(--crimson-bright); }
+    .subtab-btn.active {
+      background: linear-gradient(135deg, #511320, #1b0d22);
+      border-color: var(--gold-mid);
+      box-shadow: 0 0 10px rgba(184, 31, 44, 0.3);
+    }
+
+    /* Panels: carved stone slabs with a gilded, bloodied edge */
+    .panel {
+      background:
+        linear-gradient(180deg, rgba(255, 235, 200, 0.025), rgba(0,0,0,0) 40%),
+        linear-gradient(180deg, var(--bg-panel) 0%, #0f0a13 100%);
+      border: 1px solid #3a2330;
+      border-top: 2px solid var(--crimson);
+      border-radius: 4px;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(122, 90, 48, 0.18),
+        inset 0 1px 0 rgba(255, 220, 160, 0.07);
+    }
+    .panel-title {
+      font-family: var(--font-heading);
+      letter-spacing: 1.6px;
+      color: #e3c685;
+      text-shadow: 0 0 10px rgba(184, 31, 44, 0.35), 0 1px 1px #000;
+      border-bottom: 1px solid transparent;
+      border-image: linear-gradient(90deg, var(--crimson-bright), var(--gold-mid) 40%, rgba(122,90,48,0)) 1;
+    }
+
+    /* Buttons: wrought iron, blood on hover */
+    .btn {
+      background: linear-gradient(180deg, #2a1d2e, #130c17);
+      border: 1px solid #6a4b2a;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 1px #000;
+      box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.08), 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .btn:hover {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(184, 31, 44, 0.45), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+    }
+    .btn-crimson {
+      background: linear-gradient(180deg, #8c1522, #4a0b13);
+      border-color: #b8864a;
+    }
+    .btn-crimson:hover { background: linear-gradient(180deg, #a81a2a, #5a0d17); }
+
+    /* Inputs */
+    input[type="text"], input[type="number"], select, textarea {
+      background: #0a060d;
+      border: 1px solid #3a2430;
+      border-radius: 3px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold-mid);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 10px rgba(184, 31, 44, 0.4);
+    }
+
+    /* Cards and chips */
+    .vital-card, .spell-lvl-box, .ability-block, .char-compact-item {
+      border-color: #3a2330;
+      box-shadow: inset 0 0 0 1px rgba(122, 90, 48, 0.12), 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+    .prepared-spell-chip { border-color: #5b3a2a; }
+    .prepared-spell-chip:hover { border-color: var(--gold-bright); box-shadow: 0 0 10px rgba(184, 31, 44, 0.4); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar-thumb { background: #3a1a22; border: 1px solid var(--gold-mid); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--crimson-bright); }
+
+    /* Keep app content above the vignette layer */
+    .workspace, .topbar, .subnav-bar { position: relative; z-index: 2; }
+    .topbar { position: sticky; }
   </style>
 </head>
 <body>
@@ -2145,8 +2312,8 @@ const FIREBASE_CONFIG = {
    Pictures are uploaded to Cloudinary and only a short web link is saved in
    the app. Leave both values as they are to keep the old behaviour.
    ============================================================================ */
-const CLOUDINARY_CLOUD_NAME   = 'qhxrfqlb';
-const CLOUDINARY_UPLOAD_PRESET = 'grimoire';
+const CLOUDINARY_CLOUD_NAME   = 'YOUR_CLOUD_NAME';
+const CLOUDINARY_UPLOAD_PRESET = 'YOUR_UPLOAD_PRESET';
 
 /* ============================================================================
    2. D&D 5.5e (2024) CORE DATA: CLASSES, SKILLS, WEAPON MASTERIES & SPELLS
@@ -2162,7 +2329,7 @@ const ABILITIES = [
 
 const WEAPON_MASTERIES = {
   'None': 'No weapon mastery property active.',
-  'Cleave': 'If you hit a creature with a melee attack, you can make a melee attack roll with the weapon against a second creature within 1.5 m of the first that is also within your reach (weapon damage only, no ability modifier unless negative).',
+  'Cleave': 'If you hit a creature with a melee attack, you can make a melee attack roll with the weapon against a second creature within 1.5 m of the first that is also within your reach (weapon damage only, no ability modifier unless negative). Once per turn.',
   'Graze': 'If your attack roll with this weapon misses a creature, you can deal damage to that creature equal to the ability modifier you used to make the attack roll.',
   'Nick': 'When you make the extra attack of the Light property, you can make it as part of the Attack action instead of as a Bonus Action (once per turn).',
   'Push': 'If you hit a creature with this weapon, you can push the creature up to 3 m straight away from yourself if it is Large or smaller.',
@@ -2196,6 +2363,14 @@ const WARLOCK_SLOTS = {
   17:[0,0,0,0,4,0,0,0,0], 18:[0,0,0,0,4,0,0,0,0], 19:[0,0,0,0,4,0,0,0,0], 20:[0,0,0,0,4,0,0,0,0]
 };
 
+const THIRD_CASTER_SLOTS = {
+  1:[0,0,0,0,0,0,0,0,0], 2:[0,0,0,0,0,0,0,0,0], 3:[2,0,0,0,0,0,0,0,0], 4:[3,0,0,0,0,0,0,0,0],
+  5:[4,0,0,0,0,0,0,0,0], 6:[4,0,0,0,0,0,0,0,0], 7:[4,2,0,0,0,0,0,0,0], 8:[4,2,0,0,0,0,0,0,0],
+  9:[4,2,0,0,0,0,0,0,0], 10:[4,3,0,0,0,0,0,0,0], 11:[4,3,0,0,0,0,0,0,0], 12:[4,3,0,0,0,0,0,0,0],
+  13:[4,3,2,0,0,0,0,0,0], 14:[4,3,2,0,0,0,0,0,0], 15:[4,3,2,0,0,0,0,0,0], 16:[4,3,3,0,0,0,0,0,0],
+  17:[4,3,3,0,0,0,0,0,0], 18:[4,3,3,0,0,0,0,0,0], 19:[4,3,3,1,0,0,0,0,0], 20:[4,3,3,1,0,0,0,0,0]
+};
+
 const ZERO_SLOTS = Object.fromEntries(Array.from({length:20}, (_,i)=>[i+1,[0,0,0,0,0,0,0,0,0]]));
 
 const SPELL_LIMITS_55 = {
@@ -2207,7 +2382,7 @@ const SPELL_LIMITS_55 = {
   'Ranger':    { cantrips:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], prepared:[0,2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15] },
   'Sorcerer':  { cantrips:[0,4,4,4,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6], prepared:[0,2,4,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22] },
   'Warlock':   { cantrips:[0,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4], prepared:[0,2,3,4,5,6,7,8,9,10,10,11,11,12,12,13,13,14,14,15,15] },
-  'Wizard':    { cantrips:[0,3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5], prepared:[0,4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22] },
+  'Wizard':    { cantrips:[0,3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5], prepared:[0,4,5,6,7,9,10,11,12,14,15,16,16,17,18,19,21,22,23,24,25] },
   'ThirdCaster': { cantrips:[0,0,0,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3], prepared:[0,0,0,3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13] }
 };
 
@@ -2286,7 +2461,7 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Warlock', subclass: 'Archfey Patron', minLevel: 5, spellId: 'sp_blk', source: 'Archfey Patron (Level 5)' },
   { charClass: 'Warlock', subclass: 'Archfey Patron', minLevel: 5, spellId: 'sp_pg', source: 'Archfey Patron (Level 5)' },
   { charClass: 'Warlock', subclass: 'Archfey Patron', minLevel: 7, spellId: 'sp_db', source: 'Archfey Patron (Level 7)' },
-  { charClass: 'Warlock', subclass: 'Archfey Patron', minLevel: 7, spellId: 'sp_gr5', source: 'Archfey Patron (Level 7)' },
+  { charClass: 'Warlock', subclass: 'Archfey Patron', minLevel: 7, spellId: 'sp_gi', source: 'Archfey Patron (Level 7)' },
   { charClass: 'Warlock', subclass: 'Archfey Patron', minLevel: 9, spellId: 'sp_dp', source: 'Archfey Patron (Level 9)' },
   { charClass: 'Warlock', subclass: 'Archfey Patron', minLevel: 9, spellId: 'sp_sem', source: 'Archfey Patron (Level 9)' },
 
@@ -2300,7 +2475,7 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Warlock', subclass: 'Celestial Patron', minLevel: 5, spellId: 'sp_rev', source: 'Celestial Patron (Level 5)' },
   { charClass: 'Warlock', subclass: 'Celestial Patron', minLevel: 7, spellId: 'sp_gof', source: 'Celestial Patron (Level 7)' },
   { charClass: 'Warlock', subclass: 'Celestial Patron', minLevel: 7, spellId: 'sp_wof4', source: 'Celestial Patron (Level 7)' },
-  { charClass: 'Warlock', subclass: 'Celestial Patron', minLevel: 9, spellId: 'sp_fls', source: 'Celestial Patron (Level 9)' },
+  { charClass: 'Warlock', subclass: 'Celestial Patron', minLevel: 9, spellId: 'sp_scel', source: 'Celestial Patron (Level 9)' },
   { charClass: 'Warlock', subclass: 'Celestial Patron', minLevel: 9, spellId: 'sp_gr5', source: 'Celestial Patron (Level 9)' },
 
   { charClass: 'Warlock', subclass: 'Fiend Patron', minLevel: 3, spellId: 'sp_bh', source: 'Fiend Patron (Level 3)' },
@@ -2330,9 +2505,9 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 3, spellId: 'sp_bls', source: 'Life Domain (Level 3)' },
   { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 3, spellId: 'sp_cw', source: 'Life Domain (Level 3)' },
   { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 3, spellId: 'sp_lr', source: 'Life Domain (Level 3)' },
-  { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 5, spellId: 'sp_aov', source: 'Life Domain (Level 5)' },
+  { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 5, spellId: 'sp_mhw', source: 'Life Domain (Level 5)' },
   { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 5, spellId: 'sp_rev', source: 'Life Domain (Level 5)' },
-  { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 7, spellId: 'sp_aop', source: 'Life Domain (Level 7)' },
+  { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 7, spellId: 'sp_aol', source: 'Life Domain (Level 7)' },
   { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 7, spellId: 'sp_dw', source: 'Life Domain (Level 7)' },
   { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 9, spellId: 'sp_gr5', source: 'Life Domain (Level 9)' },
   { charClass: 'Cleric', subclass: 'Life Domain', minLevel: 9, spellId: 'sp_mcw', source: 'Life Domain (Level 9)' },
@@ -2356,8 +2531,8 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Cleric', subclass: 'Trickery Domain', minLevel: 5, spellId: 'sp_nd', source: 'Trickery Domain (Level 5)' },
   { charClass: 'Cleric', subclass: 'Trickery Domain', minLevel: 7, spellId: 'sp_cnf', source: 'Trickery Domain (Level 7)' },
   { charClass: 'Cleric', subclass: 'Trickery Domain', minLevel: 7, spellId: 'sp_dd', source: 'Trickery Domain (Level 7)' },
-  { charClass: 'Cleric', subclass: 'Trickery Domain', minLevel: 9, spellId: 'sp_dm8', source: 'Trickery Domain (Level 9)' },
-  { charClass: 'Cleric', subclass: 'Trickery Domain', minLevel: 9, spellId: 'sp_msl5', source: 'Trickery Domain (Level 9)' },
+  { charClass: 'Cleric', subclass: 'Trickery Domain', minLevel: 9, spellId: 'sp_dp', source: 'Trickery Domain (Level 9)' },
+  { charClass: 'Cleric', subclass: 'Trickery Domain', minLevel: 9, spellId: 'sp_mmem', source: 'Trickery Domain (Level 9)' },
 
   { charClass: 'Cleric', subclass: 'War Domain', minLevel: 3, spellId: 'sp_gb', source: 'War Domain (Level 3)' },
   { charClass: 'Cleric', subclass: 'War Domain', minLevel: 3, spellId: 'sp_mw', source: 'War Domain (Level 3)' },
@@ -2391,7 +2566,7 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Druid', subclass: 'Circle of the Sea', minLevel: 9, spellId: 'sp_hm5', source: 'Circle of the Sea (Level 9)' },
 
   { charClass: 'Druid', subclass: 'Circle of the Stars', minLevel: 3, spellId: 'sp_gb', source: 'Circle of the Stars (Level 3)' },
-  { charClass: 'Druid', subclass: 'Circle of the Stars', minLevel: 3, spellId: 'sp_swisp', source: 'Circle of the Stars (Level 3)' },
+  { charClass: 'Druid', subclass: 'Circle of the Stars', minLevel: 3, spellId: 'sp_gui', source: 'Circle of the Stars (Level 3)' },
 
   // Paladin Subclasses (Oath Spells)
   { charClass: 'Paladin', subclass: 'Oath of Devotion', minLevel: 3, spellId: 'sp_peg', source: 'Oath of Devotion (Level 3)' },
@@ -2404,11 +2579,12 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Paladin', subclass: 'Oath of Devotion', minLevel: 13, spellId: 'sp_gof', source: 'Oath of Devotion (Level 13)' },
 
   { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 3, spellId: 'sp_gb', source: 'Oath of Glory (Level 3)' },
-  { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 3, spellId: 'sp_hr', source: 'Oath of Glory (Level 3)' },
+  { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 3, spellId: 'sp_hrs', source: 'Oath of Glory (Level 3)' },
   { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 5, spellId: 'sp_ea', source: 'Oath of Glory (Level 5)' },
   { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 5, spellId: 'sp_mw', source: 'Oath of Glory (Level 5)' },
   { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 9, spellId: 'sp_hst', source: 'Oath of Glory (Level 9)' },
   { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 9, spellId: 'sp_pfe', source: 'Oath of Glory (Level 9)' },
+  { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 13, spellId: 'sp_cpl', source: 'Oath of Glory (Level 13)' },
   { charClass: 'Paladin', subclass: 'Oath of Glory', minLevel: 13, spellId: 'sp_fom', source: 'Oath of Glory (Level 13)' },
 
   { charClass: 'Paladin', subclass: 'Oath of the Ancients', minLevel: 3, spellId: 'sp_ent1', source: 'Oath of the Ancients (Level 3)' },
@@ -2418,6 +2594,7 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Paladin', subclass: 'Oath of the Ancients', minLevel: 9, spellId: 'sp_pg', source: 'Oath of the Ancients (Level 9)' },
   { charClass: 'Paladin', subclass: 'Oath of the Ancients', minLevel: 9, spellId: 'sp_pfe', source: 'Oath of the Ancients (Level 9)' },
   { charClass: 'Paladin', subclass: 'Oath of the Ancients', minLevel: 13, spellId: 'sp_is', source: 'Oath of the Ancients (Level 13)' },
+  { charClass: 'Paladin', subclass: 'Oath of the Ancients', minLevel: 13, spellId: 'sp_sks', source: 'Oath of the Ancients (Level 13)' },
 
   { charClass: 'Paladin', subclass: 'Oath of Vengeance', minLevel: 3, spellId: 'sp_bane', source: 'Oath of Vengeance (Level 3)' },
   { charClass: 'Paladin', subclass: 'Oath of Vengeance', minLevel: 3, spellId: 'sp_hm', source: 'Oath of Vengeance (Level 3)' },
@@ -2437,6 +2614,7 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Ranger', subclass: 'Gloom Stalker', minLevel: 3, spellId: 'sp_ds2', source: 'Gloom Stalker (Level 3)' },
   { charClass: 'Ranger', subclass: 'Gloom Stalker', minLevel: 5, spellId: 'sp_rop', source: 'Gloom Stalker (Level 5)' },
   { charClass: 'Ranger', subclass: 'Gloom Stalker', minLevel: 9, spellId: 'sp_fear', source: 'Gloom Stalker (Level 9)' },
+  { charClass: 'Ranger', subclass: 'Gloom Stalker', minLevel: 13, spellId: 'sp_gi', source: 'Gloom Stalker (Level 13)' },
 
   // Sorcerer Subclasses
   { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 3, spellId: 'sp_aoh', source: 'Aberrant Sorcery (Level 3)' },
@@ -2446,24 +2624,32 @@ const ALWAYS_PREPARED_RULES_55 = [
   { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 3, spellId: 'sp_msl', source: 'Aberrant Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 5, spellId: 'sp_hoh', source: 'Aberrant Sorcery (Level 5)' },
   { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 5, spellId: 'sp_snd', source: 'Aberrant Sorcery (Level 5)' },
+  { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 7, spellId: 'sp_evb', source: 'Aberrant Sorcery (Level 7)' },
   { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 7, spellId: 'sp_sabr', source: 'Aberrant Sorcery (Level 7)' },
+  { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 9, spellId: 'sp_rtb', source: 'Aberrant Sorcery (Level 9)' },
   { charClass: 'Sorcerer', subclass: 'Aberrant Sorcery', minLevel: 9, spellId: 'sp_tk', source: 'Aberrant Sorcery (Level 9)' },
 
   { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 3, spellId: 'sp_aid', source: 'Clockwork Sorcery (Level 3)' },
+  { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 3, spellId: 'sp_alm', source: 'Clockwork Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 3, spellId: 'sp_lr', source: 'Clockwork Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 3, spellId: 'sp_peg', source: 'Clockwork Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 5, spellId: 'sp_dsp', source: 'Clockwork Sorcery (Level 5)' },
   { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 5, spellId: 'sp_pfe', source: 'Clockwork Sorcery (Level 5)' },
   { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 7, spellId: 'sp_fom', source: 'Clockwork Sorcery (Level 7)' },
+  { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 7, spellId: 'sp_scn', source: 'Clockwork Sorcery (Level 7)' },
+  { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 9, spellId: 'sp_gr5', source: 'Clockwork Sorcery (Level 9)' },
   { charClass: 'Sorcerer', subclass: 'Clockwork Sorcery', minLevel: 9, spellId: 'sp_wof', source: 'Clockwork Sorcery (Level 9)' },
 
+  { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 3, spellId: 'sp_als', source: 'Draconic Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 3, spellId: 'sp_co', source: 'Draconic Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 3, spellId: 'sp_cmd', source: 'Draconic Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 3, spellId: 'sp_db2', source: 'Draconic Sorcery (Level 3)' },
   { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 5, spellId: 'sp_fear', source: 'Draconic Sorcery (Level 5)' },
   { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 5, spellId: 'sp_fly', source: 'Draconic Sorcery (Level 5)' },
+  { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 7, spellId: 'sp_ae', source: 'Draconic Sorcery (Level 7)' },
   { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 7, spellId: 'sp_cmn', source: 'Draconic Sorcery (Level 7)' },
   { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 9, spellId: 'sp_ll', source: 'Draconic Sorcery (Level 9)' },
+  { charClass: 'Sorcerer', subclass: 'Draconic Sorcery', minLevel: 9, spellId: 'sp_sdr', source: 'Draconic Sorcery (Level 9)' },
 
   // Bard Subclasses
   { charClass: 'Bard', subclass: 'College of Glamour', minLevel: 3, spellId: 'sp_cp', source: 'College of Glamour (Level 3)' },
@@ -2708,7 +2894,7 @@ const CLASSES_55 = {
       12: 'Ability Score Improvement or Feat.',
       13: 'Improved Brutal Strike (Staggering Blow & Sundering Blow options).',
       14: 'Subclass Feature (Level 14).',
-      15: 'Persistent Rage (regain all Rage uses on Initiative once/Long Rest; Rage lasts 10 min without upkeep).',
+      15: 'Persistent Rage (regain all Rage uses when you roll Initiative, once/Long Rest; Rage ends early only if you fall Unconscious or choose to end it).',
       16: 'Ability Score Improvement or Feat.',
       17: 'Improved Brutal Strike (Brutal Strike deals +2d10 extra damage and you can apply two effects).',
       18: 'Indomitable Might (if STR check total < STR score, use STR score).',
@@ -2779,7 +2965,7 @@ const CLASSES_55 = {
       2: 'Wild Shape (Bonus Action, 2 uses, CR 1/4 beasts, gain Temp HP equal to Druid level) & Wild Companion.',
       3: 'Druid Subclass feature (Level 3) + 2nd-level spell slots.',
       4: 'Ability Score Improvement or Feat + Wild Shape CR 1/2 (swim speed allowed).',
-      5: 'Wild Resurgence (expend a spell slot for 1 Wild Shape use; regain 1 use on Short Rest) + 3rd-level slots.',
+      5: 'Wild Resurgence (no uses of Wild Shape left? Expend a spell slot to regain 1 use; or expend 1 Wild Shape use to gain a 1st-level slot once/Long Rest) + 3rd-level slots.',
       6: 'Subclass Feature (Level 6).',
       7: 'Elemental Fury (Primal Strike +1d8 elemental damage OR Potent Spellcasting +WIS to cantrips).',
       8: 'Ability Score Improvement or Feat + Wild Shape CR 1 (fly speed allowed).',
@@ -2858,7 +3044,7 @@ const CLASSES_55 = {
     milestones: {
       1: 'Lay on Hands (pool = 5 × Paladin level, Bonus Action heal!), Spellcasting (starts at Level 1 in 5.5e!), Weapon Mastery (2 weapons).',
       2: 'Fighting Style Feat & Paladin’s Smite (Divine Smite always prepared, cast 1/Long Rest free).',
-      3: 'Channel Divinity (2 uses) & Paladin Subclass (Oath Spells + Level 3 feature).',
+      3: 'Channel Divinity (2 uses; regain 1 on Short Rest, all on Long Rest; a 3rd use at Level 11) & Paladin Subclass (Oath Spells + Level 3 feature).',
       4: 'Ability Score Improvement or Feat.',
       5: 'Extra Attack (2 attacks) & Faithful Steed (Find Steed always prepared, 1 free cast/Long Rest).',
       6: 'Aura of Protection (+CHA mod to all saving throws for you and allies within 3 m!).',
@@ -2992,7 +3178,7 @@ const CLASSES_55 = {
     subclasses: ['Abjurer', 'Diviner', 'Evoker', 'Illusionist'],
     milestones: {
       1: 'Spellcasting (Spellbook with 6 spells, 3 Cantrips), Ritual Adept (cast any Ritual spell directly from Spellbook without preparing it!), Arcane Recovery.',
-      2: 'Scholar (Expertise in 1 Intelligence skill: Arcana, History, Investigation, Nature, or Religion).',
+      2: 'Scholar (Expertise in 1 skill you are proficient in: Arcana, History, Investigation, Medicine, Nature, or Religion).',
       3: 'Wizard Subclass (Savant + Level 3 feature) + 2nd-level spell slots.',
       4: 'Ability Score Improvement or Feat.',
       5: 'Memorize Spell (replace 1 prepared spell with another from your Spellbook on a Short Rest!) + 3rd-level slots.',
@@ -3087,7 +3273,7 @@ const BASE_SPELLS_55 = [
   { id:'sp_gb', name:'Guiding Bolt', level:1, school:'Evocation', classes:['Cleric'], time:'1 Action', range:'36 m', comp:'V, S', dur:'1 round', desc:'A flash of light streaks toward a creature of your choice within range. Make a ranged spell attack; on a hit, the target takes 4d6 Radiant damage, and the next attack roll made against this target before the end of your next turn has Advantage. Upcast: +1d6 per slot level.' },
   { id:'sp_hw', name:'Healing Word', level:1, school:'Abjuration', classes:['Bard','Cleric','Druid'], time:'1 Bonus Action', range:'18 m', comp:'V', dur:'Instantaneous', desc:'2024 Rule: A creature of your choice that you can see within range regains Hit Points equal to 2d4 + your spellcasting ability modifier. Upcast: +2d4 per slot level above 1st.' },
   { id:'sp_hr', name:'Hellish Rebuke', level:1, school:'Evocation', classes:['Warlock'], time:'1 Reaction (when damaged)', range:'18 m', comp:'V, S', dur:'Instantaneous', desc:'You point your finger, and the creature that damaged you is momentarily surrounded by green flames. Dexterity save or take 2d10 Fire damage (half on success). Upcast: +1d10 per slot level.' },
-  { id:'sp_hex', name:'Hex', level:1, school:'Enchantment', classes:['Warlock'], time:'1 Bonus Action', range:'27 m', comp:'V, S, M', dur:'Concentration, up to 1 hr', desc:'Place a curse on a creature you can see. Deal an extra 1d6 Necrotic damage whenever you hit it with an attack roll, and choose one ability on which it has Disadvantage on ability checks. Upcast: 8 hours (2nd), 24 hours (3rd+).' },
+  { id:'sp_hex', name:'Hex', level:1, school:'Enchantment', classes:['Warlock'], time:'1 Bonus Action', range:'27 m', comp:'V, S, M', dur:'Concentration, up to 1 hr', desc:'Place a curse on a creature you can see. Deal an extra 1d6 Necrotic damage whenever you hit it with an attack roll, and choose one ability on which it has Disadvantage on ability checks. Upcast: lasts 8 hours (3rd–4th level slot), 24 hours (5th+ slot).' },
   { id:'sp_hm', name:'Hunter’s Mark', level:1, school:'Divination', classes:['Ranger'], time:'1 Bonus Action', range:'27 m', comp:'V', dur:'Concentration, up to 1 hr', desc:'2024 Rule: Mystically mark a creature you can see as your quarry. Deal an extra 1d6 Force damage whenever you hit it with an attack roll, and gain Advantage on Perception/Survival checks to find it.' },
   { id:'sp_isc', name:'Illusory Script', level:1, school:'Illusion', classes:['Bard','Warlock','Wizard'], time:'1 Minute (Ritual)', range:'Touch', comp:'S, M (10 GP ink)', dur:'10 days', desc:'You write on parchment, paper, or another suitable material and imbue it with a potent illusion that lasts for the duration, appearing as normal writing to designated creatures and unintelligible or different text to others.' },
   { id:'sp_iw', name:'Inflict Wounds', level:1, school:'Necromancy', classes:['Cleric'], time:'1 Action', range:'Touch', comp:'V, S', dur:'Instantaneous', desc:'2024 Rule: Make a Constitution saving throw target on a creature you touch (changed from melee spell attack in 2024!); on a failed save, the target takes 2d10 Necrotic damage, or half as much on a successful save. Upcast: +1d10 per slot level.' },
@@ -3120,7 +3306,7 @@ const BASE_SPELLS_55 = [
   { id:'sp_inv', name:'Invisibility', level:2, school:'Illusion', classes:['Bard','Sorcerer','Warlock','Wizard'], time:'1 Action', range:'Touch', comp:'V, S, M', dur:'Concentration, up to 1 hr', desc:'A creature you touch has the Invisible condition until the spell ends. The spell ends early immediately after the target makes an attack roll, deals damage, or casts a spell. Upcast: +1 target per slot level.' },
   { id:'sp_lr', name:'Lesser Restoration', level:2, school:'Abjuration', classes:['Bard','Cleric','Druid','Paladin','Ranger'], time:'1 Bonus Action', range:'Touch', comp:'V, S', dur:'Instantaneous', desc:'2024 Rule: Cast as a Bonus Action! Touch a creature and end one condition afflicting it: Blinded, Deafened, Paralyzed, or Poisoned.' },
   { id:'sp_lo', name:'Locate Object', level:2, school:'Divination', classes:['Bard','Cleric','Druid','Paladin','Ranger','Wizard'], time:'1 Action', range:'Self', comp:'V, S, M', dur:'Concentration, up to 10 min', desc:'Describe or name an object that is familiar to you. You sense the direction to the object’s location, as long as that object is within 300 m of you (unless blocked by lead).' },
-  { id:'sp_msp', name:'Mind Spike', level:2, school:'Divination', classes:['Sorcerer','Warlock','Wizard'], time:'1 Action', range:'36 m', comp:'S', dur:'Concentration, up to 1 hr', desc:'Drive a spike of psionic energy into the mind of one creature you can see within range. Wisdom save or take 3d8 Psychic damage (half on success), and you always know the target’s location until the spell ends (it can’t become hidden or benefit from Invisible against you). Upcast: +1d8 per slot level.' },
+  { id:'sp_msp', name:'Mind Spike', level:2, school:'Divination', classes:['Sorcerer','Warlock','Wizard'], time:'1 Action', range:'18 m', comp:'S', dur:'Concentration, up to 1 hr', desc:'Drive a spike of psionic energy into the mind of one creature you can see within range. Wisdom save or take 3d8 Psychic damage (half on success), and you always know the target’s location until the spell ends (it can’t become hidden or benefit from Invisible against you). Upcast: +1d8 per slot level.' },
   { id:'sp_mimg', name:'Mirror Image', level:2, school:'Illusion', classes:['Bard','Sorcerer','Warlock','Wizard'], time:'1 Action', range:'Self', comp:'V, S', dur:'1 minute', desc:'2024 Rule: Three illusory duplicates of yourself appear in your space. Each time a creature hits you with an attack roll during the spell’s duration, roll a d6 for each duplicate; if any roll is 3 or higher, one duplicate is hit instead and destroyed (duplicate AC = 10 + DEX mod).' },
   { id:'sp_ms', name:'Misty Step', level:2, school:'Conjuration', classes:['Sorcerer','Warlock','Wizard'], time:'1 Bonus Action', range:'Self', comp:'V', dur:'Instantaneous', desc:'Briefly surrounded by silvery mist, you teleport up to 9 m to an unoccupied space that you can see.' },
   { id:'sp_pwc', name:'Pass without Trace', level:2, school:'Abjuration', classes:['Druid','Ranger'], time:'1 Action', range:'Self (9-m Emanation)', comp:'V, S, M', dur:'Concentration, up to 1 hr', desc:'Each creature you choose within 9 m of you has a +10 bonus to Dexterity (Stealth) checks and leaves no tracks.' },
@@ -3259,7 +3445,7 @@ const BASE_SPELLS_55 = [
   { id:'sp_sbr', name:'Sunburst', level:8, school:'Evocation', classes:['Cleric','Druid','Sorcerer','Wizard'], time:'1 Action', range:'45 m', comp:'V, S, M', dur:'Instantaneous', desc:'Brilliant sunlight flashes in a 18-m-radius Sphere centered on a point you choose within range. Each creature in that light makes a Constitution save; on a fail, it takes 12d6 Radiant damage and is Blinded for 1 minute (half damage on success). Dispels magical Darkness in the area.' },
 
   // ==================== LEVEL 9 SPELLS ====================
-  { id:'sp_ap', name:'Astral Projection', level:9, school:'Necromancy', classes:['Cleric','Monk','Warlock','Wizard'], time:'1 Hour', range:'3 m', comp:'V, S, M (1,100 GP jacinth & silver bar)', dur:'Special', desc:'You and up to eight willing creatures within range project your astral bodies into the Astral Plane, leaving your physical bodies behind in a state of suspended animation.' },
+  { id:'sp_ap', name:'Astral Projection', level:9, school:'Necromancy', classes:['Cleric','Warlock','Wizard'], time:'1 Hour', range:'3 m', comp:'V, S, M (1,100 GP jacinth & silver bar)', dur:'Special', desc:'You and up to eight willing creatures within range project your astral bodies into the Astral Plane, leaving your physical bodies behind in a state of suspended animation.' },
   { id:'sp_fs9', name:'Foresight', level:9, school:'Divination', classes:['Bard','Druid','Warlock','Wizard'], time:'1 Minute', range:'Touch', comp:'V, S, M', dur:'8 hours', desc:'Touch a willing creature and bestow a limited ability to see into the immediate future. For the duration, the target can’t be surprised and has Advantage on D20 Tests, and other creatures have Disadvantage on attack rolls against the target.' },
   { id:'sp_gate', name:'Gate', level:9, school:'Conjuration', classes:['Cleric','Sorcerer','Warlock','Wizard'], time:'1 Action', range:'18 m', comp:'V, S, M (5,000 GP diamond)', dur:'Concentration, up to 1 min', desc:'Conjure a portal linking an unoccupied space you can see within range to a precise location on a different plane of existence, or speak the name of a specific extraplanar creature to pull it through the portal into your space.' },
   { id:'sp_imp', name:'Imprisonment', level:9, school:'Abjuration', classes:['Warlock','Wizard'], time:'1 Minute', range:'9 m', comp:'V, S, M (500 GP per target HD)', dur:'Until dispelled', desc:'Create a magical restraint to hold a creature that you can see within range. Wisdom saving throw or be bound by Burial, Chaining, Hedged Prison, Minimus Containment, or Slumber.' },
@@ -3314,6 +3500,18 @@ const BASE_SPELLS_55 = [
   { id:'cf_wl_ma', name:'Mystic Arcanum (Warlock)', level:'Class Feature', school:'Class Feature', classes:['Warlock'], time:'As Spell (1/Long Rest each)', range:'As Spell', comp:'Lvl 11/13/15/17 Warlock', dur:'As Spell', desc:'Your patron bestows one secret Warlock spell per tier: one 6th-level spell at Warlock 11, one 7th-level at 13, one 8th-level at 15, and one 9th-level at 17. Cast each once per Long Rest without expending a spell slot.' },
 
   // ==================== ADDITIONAL SUBCLASS & ALWAYS-PREPARED SPELLS ====================
+  { id:'sp_hrs', name:'Heroism', level:1, school:'Enchantment', classes:['Bard','Paladin'], time:'1 Action', range:'Touch', comp:'V, S', dur:'Concentration, up to 1 min', desc:'A willing creature you touch is imbued with bravery. Until the spell ends, it is immune to the Frightened condition and gains Temporary Hit Points equal to your spellcasting ability modifier at the start of each of its turns. Upcast: +1 target per slot level above 1st.' },
+  { id:'sp_alm', name:'Alarm', level:1, school:'Abjuration', classes:['Ranger','Wizard'], time:'1 Minute (Ritual)', range:'9 m', comp:'V, S, M', dur:'8 hours', desc:'Set an alarm against unwanted intrusion. Choose a door, a window, or an area within range no larger than a 6-m Cube. Until the spell ends, an alarm alerts you whenever a Tiny or larger creature touches or enters the warded area (a mental ping or an audible chime, your choice).' },
+  { id:'sp_als', name:'Alter Self', level:2, school:'Transmutation', classes:['Sorcerer','Wizard'], time:'1 Action', range:'Self', comp:'V, S', dur:'Concentration, up to 1 hr', desc:'You alter your physical form. Choose one option: Aquatic Adaptation (gills and webbed fingers, Swim Speed equal to your Speed), Change Appearance (alter your looks, voice, height and build), or Natural Weapons (grow claws, fangs or horns: Unarmed Strikes deal 1d6 damage and you gain +1 to attack and damage rolls with them).' },
+  { id:'sp_see', name:'See Invisibility', level:2, school:'Divination', classes:['Bard','Sorcerer','Wizard'], time:'1 Action', range:'Self', comp:'V, S, M', dur:'1 hour', desc:'For the duration, you see Invisible creatures and objects as if they were visible, and you can see into the Ethereal Plane. Ethereal creatures and objects appear ghostly and translucent.' },
+  { id:'sp_rop', name:'Rope Trick', level:2, school:'Transmutation', classes:['Ranger','Wizard'], time:'1 Action', range:'Touch', comp:'V, S, M', dur:'1 hour', desc:'Touch a length of rope up to 18 m long. One end rises into the air until the whole rope hangs perpendicular to the ground. At the upper end, an invisible entrance opens to an extradimensional space that can hold up to eight Medium or smaller creatures. Attacks and spells cannot pass through the entrance, and the space is gone when the spell ends.' },
+  { id:'sp_gi', name:'Greater Invisibility', level:4, school:'Illusion', classes:['Bard','Sorcerer','Wizard'], time:'1 Action', range:'Touch', comp:'V, S', dur:'Concentration, up to 1 min', desc:'A creature you touch has the Invisible condition until the spell ends. Unlike Invisibility, it does not end when the target attacks, deals damage or casts a spell.' },
+  { id:'sp_evb', name:'Evard’s Black Tentacles', level:4, school:'Conjuration', classes:['Wizard'], time:'1 Action', range:'27 m', comp:'V, S, M', dur:'Concentration, up to 1 min', desc:'Squirming, ebony tentacles fill a 6-m square on ground you can see within range for the duration, turning the area into Difficult Terrain. Creatures in the area when the spell is cast, or that enter or start their turn there, must make a saving throw or take Bludgeoning damage and become Restrained; a Restrained creature takes further damage each turn and can use an action to try to escape.' },
+  { id:'sp_sks', name:'Stoneskin', level:4, school:'Transmutation', classes:['Druid','Ranger','Sorcerer','Wizard'], time:'1 Action', range:'Touch', comp:'V, S, M (100 GP diamond dust)', dur:'Concentration, up to 1 hr', desc:'Touch a willing creature. Until the spell ends, the target has Resistance to Bludgeoning, Piercing and Slashing damage.' },
+  { id:'sp_scn', name:'Summon Construct', level:4, school:'Conjuration', classes:['Wizard'], time:'1 Action', range:'27 m', comp:'V, S, M (400 GP ornate stone and metal lump)', dur:'Concentration, up to 1 hr', desc:'Call forth a Construct spirit (Clay, Metal or Stone) in an unoccupied space you can see within range. It uses the Construct Spirit stat block and acts immediately after you in initiative. Upcast: scales HP, AC and attacks with slot level.' },
+  { id:'sp_cpl', name:'Compulsion', level:4, school:'Enchantment', classes:['Bard'], time:'1 Action', range:'27 m', comp:'V, S', dur:'Concentration, up to 1 min', desc:'Creatures of your choice that you can see within range and that can hear you must succeed on a Wisdom saving throw or be compelled to move in a direction you choose on each of their turns, spending their movement to do so, for the duration.' },
+  { id:'sp_rtb', name:'Rary’s Telepathic Bond', level:5, school:'Divination', classes:['Bard','Wizard'], time:'1 Action (Ritual)', range:'9 m', comp:'V, S, M', dur:'1 hour', desc:'Forge a telepathic link among up to eight willing creatures of your choice within range. Until the spell ends, the creatures can communicate telepathically through the bond whether or not they share a language, at any distance on the same plane of existence.' },
+  { id:'sp_sdr', name:'Summon Dragon', level:5, school:'Conjuration', classes:['Wizard'], time:'1 Action', range:'18 m', comp:'V, S, M (500 GP dragon-engraved object)', dur:'Concentration, up to 1 hr', desc:'Call forth a Draconic spirit (Chromatic, Gem or Metallic) in an unoccupied space you can see within range. It uses the Draconic Spirit stat block and acts immediately after you in initiative. Upcast: scales HP, AC and attacks with slot level.' },
   { id:'sp_swisp', name:'Starry Wisp', level:0, school:'Evocation', classes:['Bard','Druid'], time:'1 Action', range:'18 m', comp:'V, S', dur:'Instantaneous', desc:'Launch a mote of starlight at a creature within range. Ranged spell attack for 1d8 Radiant damage; until the end of your next turn, the target emits Dim Light in 3 m and cannot benefit from Invisible. Scaling: 2d8 (5th), 3d8 (11th), 4d8 (17th).' },
   { id:'sp_rof', name:'Ray of Frost', level:0, school:'Evocation', classes:['Sorcerer','Wizard'], time:'1 Action', range:'18 m', comp:'V, S', dur:'Instantaneous', desc:'Frigid beam of blue-white light streaks toward a creature. Ranged spell attack for 1d8 Cold damage and Speed reduced by 3 m until the start of your next turn. Scaling: 2d8 (5th), 3d8 (11th), 4d8 (17th).' },
   { id:'sp_bh', name:'Burning Hands', level:1, school:'Evocation', classes:['Sorcerer','Wizard'], time:'1 Action', range:'Self (4.5-m Cone)', comp:'V, S', dur:'Instantaneous', desc:'Each creature in a 4.5-m Cone makes a Dexterity save, taking 3d6 Fire damage on a fail, half on success. Upcast: +1d6 per slot level.' },
@@ -3563,6 +3761,7 @@ const DEFAULT_STATE = {
   },
   partyInventory: '',
   rulesHtml: '',
+  locations: [],
   characters: [
     {
       id: 'npc_1',
@@ -3616,7 +3815,7 @@ const DEFAULT_STATE = {
 
 /* Local UI View State (each player can browse different tabs independently!) */
 let uiState = {
-  activePrimary: 'p1',   // 'p1' | 'p2' | 'journal' | 'characters' | 'history' | 'clock' | 'map' | 'partyInventory' | 'spells' | 'rules' | 'chronicle'
+  activePrimary: 'p1',   // 'p1' | 'p2' | 'journal' | 'characters' | 'locations' | 'history' | 'clock' | 'map' | 'partyInventory' | 'spells' | 'rules' | 'chronicle'
   activeSub: 'character', // 'character' | 'biography' | 'inventory' | 'levelup' | 'sidepick'
   journalFilter: 'All',
   selectedCharacterId: null,
@@ -3646,6 +3845,8 @@ let uiState = {
   selectedQuestId: null,
   journalListScroll: 0,
   showNewEraForm: false,
+  showNewYearEraId: null,
+  showAddLocationForm: false,
   openNewEventYearId: null
 };
 
@@ -3760,6 +3961,16 @@ function normalizeChronicle(raw) {
   return { pdfUrl: url.trim() || DEFAULT_CHRONICLE_URL };
 }
 
+function normalizeLocations(v) {
+  const arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+  return arr.filter(Boolean).map(l => ({
+    id: l.id || ('loc_' + Date.now() + Math.random()),
+    name: l.name ?? '',
+    image: l.image ?? '',
+    desc: l.desc ?? ''
+  }));
+}
+
 function normalizeClock(raw) {
   const obj = (raw && typeof raw === 'object') ? raw : {};
   const days = Array.isArray(obj.days)
@@ -3804,6 +4015,7 @@ function loadLocalCacheIntoState() {
       state.partyInventory = typeof state.partyInventory === 'string' ? state.partyInventory : '';
       state.rulesHtml = typeof state.rulesHtml === 'string' ? state.rulesHtml : '';
       state.characters = Array.isArray(state.characters) ? state.characters : Object.values(state.characters || {});
+      state.locations = normalizeLocations(state.locations);
       state.locationOrder = Array.isArray(state.locationOrder) ? state.locationOrder : Object.values(state.locationOrder || {});
       state.clock = normalizeClock(state.clock);
     }
@@ -3910,6 +4122,7 @@ function startDatabaseSync(user) {
     state.partyInventory = typeof val.partyInventory === 'string' ? val.partyInventory : '';
     state.rulesHtml = typeof val.rulesHtml === 'string' ? val.rulesHtml : '';
     state.characters = Array.isArray(val.characters) ? val.characters : Object.values(val.characters || {});
+    state.locations = normalizeLocations(val.locations);
     state.locationOrder = Array.isArray(val.locationOrder) ? val.locationOrder : Object.values(val.locationOrder || {});
     state.clock = normalizeClock(val.clock);
     safeLocalSave();
@@ -4079,20 +4292,36 @@ function calcCharacterStats(p) {
   }
 
   const extraSaveBonus = equippedItems.reduce((sum, it) => sum + (Number(it.saveBonus) || 0), 0);
+  // Class features that change saves and skills automatically
+  const isPaladinAura = lu.charClass === 'Paladin' && level >= 6;
+  const auraBonus = isPaladinAura ? Math.max(1, mods.cha) : 0;
+  const jackOfAllTrades = lu.charClass === 'Bard' && level >= 2;
   const saves = {};
+  const saveProfEff = {};
   const skills = {};
   for (const ab of ABILITIES) {
-    const sProf = Number(lu.savesProf[ab.key]) || 0;
-    saves[ab.key] = mods[ab.key] + (sProf * profBonus) + extraSaveBonus;
+    let sProf = Number(lu.savesProf[ab.key]) || 0;
+    if (lu.charClass === 'Monk' && level >= 14) sProf = 1;                                   // Disciplined Survivor
+    if (lu.charClass === 'Rogue' && level >= 15 && (ab.key === 'wis' || ab.key === 'cha')) sProf = 1; // Slippery Mind
+    saveProfEff[ab.key] = sProf;
+    saves[ab.key] = mods[ab.key] + (sProf * profBonus) + extraSaveBonus + auraBonus;
     for (const sk of ab.skills) {
       const skProf = Number(lu.skillsProf[sk]) || 0;
-      skills[sk] = mods[ab.key] + (skProf * profBonus);
+      const joat = (jackOfAllTrades && skProf === 0) ? Math.floor(profBonus / 2) : 0;
+      skills[sk] = mods[ab.key] + (skProf * profBonus) + joat;
     }
   }
+  const initiative = mods.dex + (jackOfAllTrades ? Math.floor(profBonus / 2) : 0);
 
   const armorItem = equippedItems.find(it => it.slot === 'Armour' || it.slot === 'Armor' || ['Light','Medium','Heavy'].includes(it.armorType));
   const shieldItem = equippedItems.find(it => it.armorType === 'Shield');
   let baseAc = 10 + mods.dex;
+  if (!armorItem) {
+    // Unarmored Defense / Draconic Resilience (only when not wearing armor)
+    if (lu.charClass === 'Barbarian') baseAc = 10 + mods.dex + mods.con;
+    else if (lu.charClass === 'Monk' && !shieldItem) baseAc = 10 + mods.dex + mods.wis;
+    else if (lu.charClass === 'Sorcerer' && lu.subclass === 'Draconic Sorcery' && level >= 3) baseAc = 10 + mods.dex + mods.cha;
+  }
   if (armorItem) {
     const bAc = Number(armorItem.baseAc) || 10;
     if (armorItem.armorType === 'Light') baseAc = bAc + mods.dex;
@@ -4132,13 +4361,25 @@ function calcCharacterStats(p) {
   });
 
   if (attacks.length === 0) {
-    attacks.push({
-      name: 'Unarmed Strike',
-      toHit: formatSigned(mods.str + profBonus),
-      damage: `${Math.max(1, 1 + mods.str)} Bludgeoning`,
-      mastery: 'None',
-      desc: '5.5e Unarmed Strike: Damage, Grapple (DEX/STR save), or Shove (DEX/STR save).'
-    });
+    if (lu.charClass === 'Monk') {
+      const maDie = level >= 17 ? 12 : level >= 11 ? 10 : level >= 5 ? 8 : 6;
+      const maMod = Math.max(mods.str, mods.dex);
+      attacks.push({
+        name: 'Unarmed Strike (Martial Arts)',
+        toHit: formatSigned(maMod + profBonus),
+        damage: `1d${maDie}${maMod !== 0 ? formatSigned(maMod) : ''} ${level >= 6 ? 'Force' : 'Bludgeoning'}`,
+        mastery: 'None',
+        desc: `Martial Arts: uses the better of STR/DEX, damage die d${maDie}; you can make one Unarmed Strike as a Bonus Action when you take the Attack action. Grapple/Shove save DC ${8 + maMod + profBonus}.`
+      });
+    } else {
+      attacks.push({
+        name: 'Unarmed Strike',
+        toHit: formatSigned(mods.str + profBonus),
+        damage: `${Math.max(1, 1 + mods.str)} Bludgeoning`,
+        mastery: 'None',
+        desc: `5.5e Unarmed Strike: damage, or Grapple / Shove (target makes a STR or DEX save, DC ${8 + mods.str + profBonus}).`
+      });
+    }
   }
 
   const spellLimits = getClassSpellLimits(lu.charClass, lu.subclass, level, p.selectedFeatures || []);
@@ -4150,6 +4391,8 @@ function calcCharacterStats(p) {
     finalScores,
     mods,
     saves,
+    saveProfEff,
+    initiative,
     skills,
     ac,
     spellAb,
@@ -4158,7 +4401,9 @@ function calcCharacterStats(p) {
     spellLimits,
     attunedCount,
     attacks,
-    maxSlots: clsInfo.slots[level] || [0,0,0,0,0,0,0,0,0],
+    maxSlots: ((lu.subclass === 'Eldritch Knight' || lu.subclass === 'Arcane Trickster') && (lu.charClass === 'Fighter' || lu.charClass === 'Rogue'))
+      ? (THIRD_CASTER_SLOTS[level] || [0,0,0,0,0,0,0,0,0])
+      : (clsInfo.slots[level] || [0,0,0,0,0,0,0,0,0]),
     passivePerception: 10 + skills['Perception']
   };
 }
@@ -4384,7 +4629,8 @@ function renameTab(event, type, key) {
     clock: 'Calendar',
     partyInventory: 'Party Inventory',
     chronicle: 'Chronicle',
-    characters: 'Characters'
+    characters: 'Characters',
+    locations: 'Locations'
   };
   const activePlayer = uiState.activePrimary;
   const current = type === 'primary'
@@ -4423,6 +4669,7 @@ function renderNavigation() {
     { divider: true },
     { key: 'journal' },
     { key: 'characters' },
+    { key: 'locations' },
     { key: 'history' },
     { key: 'clock' },
     { key: 'map' },
@@ -4441,7 +4688,8 @@ function renderNavigation() {
       clock: 'Calendar',
       partyInventory: 'Party Inventory',
       chronicle: 'Chronicle',
-      characters: 'Characters'
+      characters: 'Characters',
+      locations: 'Locations'
     };
     const labelText = L[item.key] || fallbacks[item.key] || item.key;
     return `
@@ -4528,7 +4776,7 @@ function renderPlayerCharacter(pKey) {
 
   // Leftmost Non-Interactive Column (Compact, No Header)
   const abilitiesHtml = ABILITIES.map(ab => {
-    const saveProf = Number(lu.savesProf[ab.key]) || 0;
+    const saveProf = Number(st.saveProfEff[ab.key]) || 0;
     const skillsHtml = ab.skills.map(sk => {
       const skProf = Number(lu.skillsProf[sk]) || 0;
       const dotCls = skProf === 2 ? 'exp' : (skProf === 1 ? 'prof' : '');
@@ -4869,7 +5117,7 @@ function renderPlayerCharacter(pKey) {
           <span>Combat Vitals & Spellbook</span>
           <button type="button" class="btn btn-sm btn-crimson"
                   onclick="performLongRest('${pKey}')"
-                  onmouseenter="showTooltip(event, 'Long Rest (D&D 5.5e Rules)', '8 Hours of Rest', 'Fully restores Hit Points to maximum, removes Temporary HP, recovers ALL spent Hit Point Dice, restores ALL Spell Slots, recharges your Class Resource, and clears Death Saves.')"
+                  onmouseenter="showTooltip(event, 'Long Rest (D&D 5.5e Rules)', '8 Hours of Rest', 'Fully restores Hit Points to maximum, removes Temporary HP, recovers spent Hit Point Dice (up to half your total, minimum 1), restores ALL Spell Slots, recharges your Class Resource, and clears Death Saves.')"
                   onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
             🌙 Long Rest
           </button>
@@ -4918,7 +5166,7 @@ function renderPlayerCharacter(pKey) {
               </div>
 
               <div class="vital-card vital-hover"
-                   onmouseenter="showTooltip(event, 'Hit Dice, Speed & Initiative', 'Recovery & Movement', 'Hit Point Dice (${st.clsInfo.hitDie}): Spend during a Short Rest to roll and heal. Speed (${speedMeters} m): How far you can move each turn. Initiative (${formatSigned(st.mods.dex)}): Added to your d20 roll at the start of combat to set turn order.')"
+                   onmouseenter="showTooltip(event, 'Hit Dice, Speed & Initiative', 'Recovery & Movement', 'Hit Point Dice (${st.clsInfo.hitDie}): Spend during a Short Rest to roll and heal. Speed (${speedMeters} m): How far you can move each turn. Initiative (${formatSigned(st.initiative)}): Added to your d20 roll at the start of combat to set turn order.')"
                    onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
                 <div class="vital-label">Hit Point Die (${st.clsInfo.hitDie})</div>
                 <div style="margin-top:3px;">
@@ -4929,7 +5177,7 @@ function renderPlayerCharacter(pKey) {
                 </div>
                 <div style="margin-top:5px;font-size:0.76rem;color:var(--text-muted);line-height:1.35;">
                   <div>Speed: <strong>${speedMeters} m</strong></div>
-                  <div>Initiative: <strong>${formatSigned(st.mods.dex)}</strong></div>
+                  <div>Initiative: <strong>${formatSigned(st.initiative)}</strong></div>
                 </div>
               </div>
 
@@ -5076,7 +5324,7 @@ function renderPlayerCharacter(pKey) {
         })()}
 
         <!-- Prepared Spells & Spell Slots -->
-        <div class="panel-title" style="font-size:0.86rem;">Spellbook & Spell Slots (Hover for Info • Click Spell to Cast)</div>
+        <div class="panel-title" style="font-size:0.86rem;">Spellbook & Spell Slots</div>
         ${spellsSectionHtml}
       </section>
 
@@ -5209,7 +5457,8 @@ function performLongRest(pKey) {
 
   p.hpCurrent = maxHp;
   p.tempHp = 0;
-  p.hitDiceUsed = 0;
+  const lvlForHd = Math.max(1, Math.min(20, Number(lu.level) || 1));
+  p.hitDiceUsed = Math.max(0, (Number(p.hitDiceUsed) || 0) - Math.max(1, Math.floor(lvlForHd / 2)));
   p.slotsUsed = [0,0,0,0,0,0,0,0,0];
   p.resourceCurrent = Number(lu.resourceMax) || 0;
   p.eldritchInvocationsCurrent = getWarlockMaxInvocations(lu.level);
@@ -6297,7 +6546,7 @@ function renderJournalPage() {
                ondragleave="this.classList.remove('drag-over');"
                ondrop="event.preventDefault(); this.classList.remove('drag-over'); reorderQuestEntries(${realIdx});"
                ondragend="uiState.draggedQuestIdx = null; this.setAttribute('draggable','false'); document.querySelectorAll('.jr-item.drag-over').forEach(x => x.classList.remove('drag-over'));">
-            <span class="grip-dots" title="Drag to reorder"
+            <span class="grip-dots"
                   onclick="event.stopPropagation()"
                   onmousedown="this.closest('.jr-item').setAttribute('draggable','true')"
                   onmouseup="this.closest('.jr-item').setAttribute('draggable','false')"></span>
@@ -6539,7 +6788,7 @@ function renderMapPage() {
           <label class="btn btn-sm" style="cursor:pointer;">
             Upload High-Res Map
             <input type="file" accept="image/*" style="display:none;"
-                   onchange="handleImageUpload(event, 2000, (url) => { getActiveMapData().image = url; saveActiveMap('image'); renderAll(); })" />
+                   onchange="handleImageUpload(event, 4000, (url) => { getActiveMapData().image = url; saveActiveMap('image'); renderAll(); })" />
           </label>
           <button class="btn btn-sm btn-crimson" onclick="addMapPin()">+ Drop Red Pin</button>
           <div style="display:inline-flex;align-items:center;gap:4px;">
@@ -6860,7 +7109,7 @@ const DEFAULT_RULES_HTML = `
       <p><strong>Turn Order:</strong> Everyone rolls <strong>Initiative</strong> (<code>1d20 + DEX modifier</code>; Surprised creatures roll with Disadvantage). On your turn (6 seconds), you get:</p>
       <ul>
         <li><strong>Movement:</strong> Move up to your Speed (usually 9 m). You can split movement before and after your action.</li>
-        <li><strong>1 Action:</strong> Attack, Magic (cast a spell), Dash (double movement), Disengage (avoid Opportunity Attacks), Dodge (attacks against you have Disadvantage), Hide, Help, or Utilize (use an item).</li>
+        <li><strong>1 Action:</strong> Attack, Magic (cast a spell), Dash (double movement), Disengage (avoid Opportunity Attacks), Dodge (attacks against you have Disadvantage), Hide, Help, Influence, Ready, Search, Study, or Utilize (use an item).</li>
         <li><strong>1 Bonus Action:</strong> Only if a spell, class feature (like <em>Rage</em> or <em>Cunning Action</em>), or Light off-hand weapon grants one.</li>
         <li><strong>1 Reaction (1 per round):</strong> Triggered off-turn (e.g., <em>Opportunity Attack</em> when an enemy leaves your reach, or casting <em>Shield</em> / <em>Counterspell</em>).</li>
       </ul>
@@ -6882,18 +7131,18 @@ const DEFAULT_RULES_HTML = `
         <li><strong>Standing from Prone:</strong> Costs <strong>half</strong> your total Speed. Melee attacks within 1.5 m against a Prone target have Advantage; ranged attacks have Disadvantage.</li>
         <li><strong>Cover:</strong> Half Cover gives <strong>+2 AC & DEX saves</strong>; Three-Quarters Cover gives <strong>+5 AC & DEX saves</strong>; Total Cover cannot be targeted directly.</li>
         <li><strong>Grapple & Shove (2024 Rule):</strong> Instead of an Athletics contest, replace one Unarmed Strike with a Grapple or Shove—the target must pass a <strong>STR or DEX save</strong> (<code>DC 8 + STR mod + PB</code>).</li>
-        <li><strong>Drinking a Healing Potion (2024 Rule):</strong> Drinking or administering a Potion of Healing takes a <strong>Bonus Action</strong>!</li>
+        <li><strong>Potions (2024 Rule):</strong> Drinking a potion takes a <strong>Bonus Action</strong>; giving one to another creature takes the <strong>Utilize</strong> action.</li>
       </ul>
     </section>
 
     <section class="panel">
       <div class="panel-title">4. Spellcasting & Resting (2024 Rules)</div>
       <ul>
-        <li><strong>One Spell Slot per Turn (2024 Rule):</strong> On a single turn, you can expend <strong>only one spell slot</strong> to cast a spell (e.g., you cannot cast two slotted spells with Action + Bonus Action, though you can pair a slotted spell with a Cantrip or free racial/feat spell).</li>
+        <li><strong>Bonus Action Spells (2024 Rule):</strong> If you cast a spell with a Bonus Action, you can’t cast another spell on the same turn except a <strong>cantrip with a casting time of 1 action</strong>.</li>
         <li><strong>Spell Save DC:</strong> When a spell forces an enemy to save, they roll <code>1d20 + their Save</code> against your <strong>Spell Save DC</strong> (<code>8 + PB + Spellcasting Mod</code>).</li>
         <li><strong>Concentration:</strong> You can concentrate on only <strong>one</strong> Concentration spell at a time. When you take damage, roll a <strong>Constitution Save</strong> (<code>DC 10</code> or <code>half the damage taken</code>, whichever is higher) to maintain it.</li>
         <li><strong>Short Rest (1 hour):</strong> Spend Hit Dice (roll <code>Hit Die + CON mod</code> per die spent) to heal. Warlocks, Monks, and Fighters recover key resources.</li>
-        <li><strong>Long Rest (8 hours):</strong> Restore all lost Hit Points, all expended Spell Slots, and regain spent Hit Dice (up to all spent dice in 2024).</li>
+        <li><strong>Long Rest (8 hours):</strong> Restore all lost Hit Points, all expended Spell Slots, and regain spent Hit Dice (up to half your total Hit Dice, minimum 1).</li>
         <li><strong>2024 Exhaustion:</strong> Each level of Exhaustion (1–6) subtracts <strong>−2 per level</strong> from all D20 Tests and reduces Speed by <strong>1.5 m per level</strong>. Death occurs at Level 6.</li>
       </ul>
     </section>
@@ -6963,12 +7212,13 @@ function renderHistoryPage() {
         </div>
       </div>
 
+      ${richField(state.meta.historyIntro || '', `updateHistoryIntro(v)`, { cls: 'tl-rich', style: 'color:var(--text-muted);font-style:italic;margin:0 0 12px 0;', placeholder: 'Introduction to the History of the Valley...' })}
+
       ${uiState.showNewEraForm ? `
         <!-- Create New Era Bar -->
-        <div style="background:rgba(16,13,20,0.75);border:1px solid var(--border-gold);border-radius:7px;padding:10px 12px;display:grid;grid-template-columns:1.6fr 1fr 2fr auto;gap:8px;align-items:center;">
+        <div style="background:rgba(16,13,20,0.75);border:1px solid var(--border-gold);border-radius:7px;padding:10px 12px;display:grid;grid-template-columns:1.6fr 1fr auto;gap:8px;align-items:center;">
           <input type="text" id="new-era-name" placeholder="New Era Name (e.g. Second Age — The Silver War)..." />
           <input type="text" id="new-era-span" placeholder="Span (e.g. Year 313 – 580)" />
-          <input type="text" id="new-era-desc" placeholder="Era overview or summary..." />
           <button class="btn btn-crimson" onclick="addHistoryEra()">+ Add Era</button>
         </div>
       ` : ''}
@@ -7053,25 +7303,33 @@ function renderHistoryPage() {
             </div>
           </div>
 
-          ${richField(era.desc || '', `updateHistoryEra(${eraIdx}, 'desc', v)`, { cls: 'tl-rich', style: 'color:var(--text-muted);font-style:italic;margin-bottom:14px;', placeholder: 'Click to add Era description...' })}
-
           <div class="timeline-track">
             ${yearsHtml || '<p style="color:var(--text-dim);font-style:italic;margin:4px 0 12px 0;">No years added to this Era yet.</p>'}
 
-            <!-- Add Year to This Era -->
+            <!-- Add Year to This Era (hidden until the button is pressed) -->
             <div style="position:relative;margin-top:10px;">
               <div class="year-node" style="background:var(--arcane);"></div>
-              <div style="display:grid;grid-template-columns:1fr 1.8fr auto;gap:8px;max-width:680px;">
-                <input type="text" id="new-yr-label-${eraIdx}" placeholder="New Year (e.g. Year 142)..." style="font-size:0.9rem;padding:4px 8px;" />
-                <input type="text" id="new-yr-note-${eraIdx}" placeholder="Year subtitle / banner (optional)..." style="font-size:0.9rem;padding:4px 8px;" />
-                <button class="btn btn-sm btn-crimson" onclick="addHistoryYear(${eraIdx})">+ Add Year</button>
-              </div>
+              ${uiState.showNewYearEraId === era.id ? `
+                <div style="display:grid;grid-template-columns:1fr 1.8fr auto auto;gap:8px;max-width:760px;">
+                  <input type="text" id="new-yr-label-${eraIdx}" placeholder="New Year (e.g. Year 142)..." style="font-size:0.9rem;padding:4px 8px;" />
+                  <input type="text" id="new-yr-note-${eraIdx}" placeholder="Year subtitle / banner (optional)..." style="font-size:0.9rem;padding:4px 8px;" />
+                  <button class="btn btn-sm btn-crimson" onclick="addHistoryYear(${eraIdx})">+ Add Year</button>
+                  <button class="btn btn-sm" onclick="uiState.showNewYearEraId = null; renderAll();">✕ Cancel</button>
+                </div>
+              ` : `
+                <button class="btn btn-sm btn-crimson" onclick="uiState.showNewYearEraId = '${era.id}'; renderAll();">+ Add New Year</button>
+              `}
             </div>
           </div>
         </section>
       `;
     }).join('')}
   `;
+}
+
+function updateHistoryIntro(val) {
+  state.meta.historyIntro = val;
+  saveState('meta', state.meta);
 }
 
 function updateHistoryPageTitle(val) {
@@ -7089,7 +7347,7 @@ function addHistoryEra() {
     id: 'era_' + Date.now(),
     name,
     span: document.getElementById('new-era-span').value.trim(),
-    desc: document.getElementById('new-era-desc').value.trim(),
+    desc: '',
     years: []
   });
   uiState.showNewEraForm = false;
@@ -7132,6 +7390,7 @@ function addHistoryYear(eraIdx) {
     note: document.getElementById(`new-yr-note-${eraIdx}`).value.trim(),
     events: [{ id: 'ev_' + Date.now(), title: '', tag: '', desc: '' }]
   });
+  uiState.showNewYearEraId = null;
   saveState('history', state.history);
   renderAll();
 }
@@ -7178,6 +7437,132 @@ function updateHistoryEvent(eraIdx, yrIdx, evIdx, field, val) {
   renderAll();
 }
 
+/* --- PAGE: LOCATIONS (2 PER ROW: PICTURE + DESCRIPTION) --- */
+let pendingNewLocationImage = '';
+
+function renderLocationsPage() {
+  state.locations = normalizeLocations(state.locations);
+  const locs = state.locations;
+  const label = state.meta.labels.locations || 'Locations';
+
+  return `
+    <section class="panel" style="margin-bottom:16px;">
+      <div class="panel-title" style="${uiState.showAddLocationForm ? '' : 'margin-bottom:0;border-bottom:none;padding-bottom:0;'}">
+        <span>${escapeHtml(label)}</span>
+        <button class="btn btn-sm ${uiState.showAddLocationForm ? '' : 'btn-crimson'}"
+                onclick="pendingNewLocationImage=''; uiState.showAddLocationForm = !uiState.showAddLocationForm; renderAll();">
+          ${uiState.showAddLocationForm ? '✕ Close Form' : '+ Add New Location'}
+        </button>
+      </div>
+
+      ${uiState.showAddLocationForm ? `
+        <div style="background:rgba(16,13,20,0.75);border:1px solid var(--border-gold);border-radius:7px;padding:12px;margin-top:10px;">
+          <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-bottom:10px;">
+            <div>
+              <label class="field-label">Name *</label>
+              <input type="text" id="new-loc-name" placeholder="Location name (e.g. Silverkeep)..." />
+            </div>
+            <div>
+              <label class="field-label">Picture</label>
+              <input type="file" accept="image/*"
+                     onchange="handleImageUpload(event, 1400, (url) => { pendingNewLocationImage = url; })" />
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">Description</label>
+            <div id="new-loc-desc" class="char-rich-editor" contenteditable="true"
+                 data-placeholder="Describe this place..."
+                 onkeydown="handleJournalRichKey(event)"></div>
+          </div>
+          <div style="text-align:right;">
+            <button class="btn btn-crimson" onclick="addLocationCard()">+ Add Location</button>
+          </div>
+        </div>
+      ` : ''}
+    </section>
+
+    ${locs.length === 0 ? `
+      <div class="panel" style="text-align:center;color:var(--text-muted);padding:24px;">
+        No locations yet.
+      </div>
+    ` : `
+      <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px;">
+        ${locs.map((l, i) => `
+          <section class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input type="text" class="era-inline-title" style="flex:1;min-width:0;"
+                     value="${escapeHtml(l.name)}" placeholder="Location name..."
+                     title="Click to rename"
+                     onchange="updateLocation('${l.id}', 'name', this.value)" />
+              <button class="btn btn-sm" title="Move earlier" onclick="moveLocation('${l.id}', -1)">↑</button>
+              <button class="btn btn-sm" title="Move later" onclick="moveLocation('${l.id}', 1)">↓</button>
+              <button class="btn btn-sm btn-crimson" onclick="deleteLocation('${l.id}')">Delete</button>
+            </div>
+            <div style="text-align:center;">
+              ${l.image
+                ? `<img src="${l.image}" alt="${escapeHtml(l.name)}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border:2px solid var(--border-gold);border-radius:4px;display:block;" />`
+                : `<div style="width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;border:2px dashed #3a2330;border-radius:4px;background:radial-gradient(circle,#1a0f1e,#09060c);color:#4a3340;font-size:3rem;">✠</div>`}
+              <label class="btn btn-sm" style="cursor:pointer;display:inline-block;margin-top:6px;">
+                ${l.image ? 'Change Picture' : 'Add Picture'}
+                <input type="file" accept="image/*" style="display:none;"
+                       onchange="handleImageUpload(event, 1400, (url) => updateLocation('${l.id}', 'image', url))" />
+              </label>
+            </div>
+            <div class="char-rich-editor"
+                 contenteditable="true"
+                 data-placeholder="Describe this place..."
+                 onkeydown="handleJournalRichKey(event)"
+                 onblur="updateLocation('${l.id}', 'desc', sanitizeJournalHtml(this.innerHTML), true)">${sanitizeJournalHtml(l.desc || '')}</div>
+          </section>
+        `).join('')}
+      </div>
+    `}
+  `;
+}
+
+function addLocationCard() {
+  const name = (document.getElementById('new-loc-name')?.value || '').trim();
+  if (!name) return alert('Enter a location name first.');
+  const descEl = document.getElementById('new-loc-desc');
+  state.locations = normalizeLocations(state.locations);
+  state.locations.push({
+    id: 'loc_' + Date.now(),
+    name,
+    image: pendingNewLocationImage || '',
+    desc: descEl ? sanitizeJournalHtml(descEl.innerHTML) : ''
+  });
+  pendingNewLocationImage = '';
+  uiState.showAddLocationForm = false;
+  saveState('locations', state.locations);
+  renderAll();
+}
+
+function updateLocation(id, field, val, silent = false) {
+  const l = (state.locations || []).find(x => x.id === id);
+  if (!l || l[field] === val) return;
+  l[field] = val;
+  saveState('locations', state.locations);
+  if (!silent) renderAll();
+}
+
+function moveLocation(id, dir) {
+  const list = state.locations || [];
+  const i = list.findIndex(x => x.id === id);
+  const t = i + dir;
+  if (i < 0 || t < 0 || t >= list.length) return;
+  const [m] = list.splice(i, 1);
+  list.splice(t, 0, m);
+  saveState('locations', state.locations);
+  renderAll();
+}
+
+function deleteLocation(id) {
+  if (!confirm('Delete this location?')) return;
+  state.locations = (state.locations || []).filter(x => x.id !== id);
+  saveState('locations', state.locations);
+  renderAll();
+}
+
 /* --- PAGE: CHARACTERS DIRECTORY (GROUPED BY LOCATION) --- */
 let pendingNewCharPortrait = '';
 let pendingNewCharPortraitFull = '';
@@ -7211,9 +7596,6 @@ function renderCharactersPage() {
       <div class="panel-title" style="${uiState.showAddCharacterForm ? '' : 'margin-bottom:0;border-bottom:none;padding-bottom:0;'}">
         <span>Campaign Characters &amp; NPCs</span>
         <div style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:0.78rem;color:var(--text-muted);text-transform:none;font-family:var(--font-body);">
-            Click to inspect • Drag within a location to reorder • Drag the dots to move a location
-          </span>
           <button class="btn btn-sm ${uiState.showAddCharacterForm ? '' : 'btn-crimson'}"
                   onclick="uiState.showAddCharacterForm = !uiState.showAddCharacterForm; renderAll();">
             ${uiState.showAddCharacterForm ? '✕ Close Form' : '+ Add New Character Card'}
@@ -7284,7 +7666,7 @@ function renderCharactersPage() {
                  ondrop="handleLocDrop(event, ${gi})"
                  ondragend="handleLocDragEnd(this)">
           <div class="char-loc-head">
-            <span class="grip-dots" style="color:var(--gold-bright);" title="Drag to move this location"
+            <span class="grip-dots" style="color:var(--gold-bright);"
                   onmousedown="this.closest('.char-loc-group').setAttribute('draggable','true')"
                   onmouseup="this.closest('.char-loc-group').setAttribute('draggable','false')"></span>
             <h3 class="char-loc-title">${escapeHtml(loc)}</h3>
@@ -7330,7 +7712,7 @@ function renderCharactersPage() {
         <div class="characters-layout-3col">
           <div>${groupEntries.map(renderLocationGroup).join('')}</div>
 
-          <section class="panel" style="position:sticky;top:76px;">
+          <section class="panel char-detail-panel">
             ${activeChar ? `
               <div class="panel-title">
                 ${uiState.renamingCharId === activeChar.id
@@ -7854,7 +8236,7 @@ function renderClockPage() {
       ` : ''}
 
       ${sortedDays.length === 0 ? `
-        <p style="color:var(--text-dim);font-style:italic;margin:6px 0;">No days recorded yet. Use “+ Add New Day” to record one.</p>
+        <p style="color:var(--text-dim);font-style:italic;margin:6px 0;">No days recorded yet.</p>
       ` : ''}
 
       ${sortedDays.map((entry) => {
@@ -7962,6 +8344,7 @@ function importCampaignJSON(event) {
       state.chronicle = normalizeChronicle(state.chronicle);
       state.partyInventory = typeof imported.partyInventory === 'string' ? imported.partyInventory : '';
       state.characters = Array.isArray(state.characters) ? state.characters : Object.values(state.characters || {});
+      state.locations = normalizeLocations(state.locations);
       state.locationOrder = Array.isArray(state.locationOrder) ? state.locationOrder : Object.values(state.locationOrder || {});
       state.clock = normalizeClock(state.clock);
       saveState();
@@ -7976,6 +8359,7 @@ function importCampaignJSON(event) {
 
 function renderAll() {
   renderNavigation();
+  updateTopbarHeight();
   const root = document.getElementById('app-root');
   const p = uiState.activePrimary;
 
@@ -7991,6 +8375,8 @@ function renderAll() {
     root.innerHTML = renderChroniclePage();
   } else if (p === 'characters') {
     root.innerHTML = renderCharactersPage();
+  } else if (p === 'locations') {
+    root.innerHTML = renderLocationsPage();
   } else if (p === 'history') {
     root.innerHTML = renderHistoryPage();
   } else if (p === 'clock') {
@@ -8011,7 +8397,12 @@ function renderAll() {
   }
 }
 
-window.addEventListener('DOMContentLoaded', initStorageAndSync);
+function updateTopbarHeight() {
+  const hdr = document.querySelector('header.topbar');
+  if (hdr) document.documentElement.style.setProperty('--topbar-h', hdr.offsetHeight + 'px');
+}
+window.addEventListener('resize', updateTopbarHeight);
+window.addEventListener('DOMContentLoaded', () => { initStorageAndSync(); updateTopbarHeight(); setTimeout(updateTopbarHeight, 600); });
 </script>
 </body>
 </html>
