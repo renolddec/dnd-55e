@@ -1152,9 +1152,11 @@
        ============================================================ */
     .map-viewport {
       position: relative;
-      width: 100%;
-      height: 72vh;
-      min-height: 500px;
+      /* Window takes the shape of the uploaded image (--map-ar = width / height) */
+      box-sizing: content-box;
+      width: min(100% - 4px, 85vh * var(--map-ar, 1.6));
+      aspect-ratio: var(--map-ar, 1.6);
+      margin: 0 auto;
       background: #0a080c;
       border: 2px solid var(--border-gold);
       border-radius: 8px;
@@ -1167,11 +1169,13 @@
       position: absolute;
       top: 0;
       left: 0;
+      width: 100%;
       transform-origin: 0 0;
     }
     .map-img {
       display: block;
-      max-width: none;
+      width: 100%;
+      height: auto;
       pointer-events: none;
     }
     .map-pin {
@@ -2317,17 +2321,19 @@
     .tarot-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; padding: 8px 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(224,184,104,0.3); border-radius: 8px; }
     .tarot-bar input[type=text] { background: rgba(0,0,0,0.45); border: 1px solid rgba(224,184,104,0.35); color: #e8dfcc; border-radius: 4px; padding: 4px 8px; font-size: 0.82rem; width: 150px; }
     .tarot-cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
-    .tarot-cat { display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.4); border: 1px solid rgba(224,184,104,0.4); border-radius: 14px; padding: 2px 4px 2px 10px; }
-    .tarot-cat input { background: transparent !important; border: none !important; color: #e8c98a !important; font-family: var(--font-heading); font-size: 0.8rem; width: 110px; padding: 2px 2px !important; box-shadow: none !important; }
-    .tarot-cat input:focus { border-bottom: 1px dashed var(--gold-mid) !important; }
+    .tarot-cat { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(224,184,104,0.4); border-radius: 14px; padding: 2px 4px 2px 10px; }
+    .tarot-cat-name { min-width: 40px; color: #e8c98a; font-family: var(--font-heading); font-size: 1rem; overflow-wrap: anywhere; padding: 2px; outline: none; border-bottom: 1px dashed transparent; }
+    .tarot-cat-name:focus { border-bottom-color: var(--gold-mid); }
     .tarot-cat button { background: transparent; border: none; color: #b5454b; cursor: pointer; font-size: 0.95rem; padding: 0 5px; }
     .tarot-cat button:hover { color: #ff7c85; }
-    .tarot-group-head { font-family: 'UnifrakturCook', serif; font-size: 1.35rem; color: #e8c98a; text-align: center; margin: 18px 0 10px; text-shadow: 0 1px 0 #000; display: flex; align-items: center; gap: 12px; }
-    .tarot-group-head::before, .tarot-group-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(224,184,104,0.6), transparent); }
+    .tarot-group-head { font-family: 'UnifrakturCook', serif; font-size: 2.2rem; line-height: 1.2; color: #e8c98a; text-align: center; margin: 22px 0 12px; text-shadow: 0 1px 0 #000; display: flex; align-items: center; gap: 12px; }
+    .tarot-group-head > span { min-width: 0; overflow-wrap: anywhere; }
+    .tarot-group-head::before, .tarot-group-head::after { content: ''; flex: 1; min-width: 24px; height: 1px; background: linear-gradient(90deg, transparent, rgba(224,184,104,0.6), transparent); }
     .tarot-group-head small { font-family: var(--font-heading); font-size: 0.7rem; color: var(--text-muted); }
-    .tarot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-    @media (max-width: 760px) { .tarot-grid { grid-template-columns: 1fr; } }
-    .tarot-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 12px;
+    .tarot-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 20px; }
+    .tarot-grid > .tarot-card { flex: 0 0 calc((100% - 40px) / 3 * 0.7); min-width: 180px; box-sizing: border-box; }
+    @media (max-width: 760px) { .tarot-grid > .tarot-card { flex-basis: 70%; } }
+    .tarot-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 7px 7px 8px;
       background: linear-gradient(180deg, #ecdcb8, #d4bd8f); color: #2b1a0c; border: 2px solid #6e4c23; border-radius: 8px;
       box-shadow: 0 0 0 2px #1d1008, 0 0 0 4px rgba(224,184,104,0.55), 0 10px 20px rgba(0,0,0,0.7), inset 0 0 22px rgba(84,53,22,0.35); transition: transform .2s; }
     .tarot-card:nth-child(3n+1) { transform: rotate(-0.8deg); }
@@ -2340,14 +2346,36 @@
     .tarot-img .ph b { display: block; font-size: 2rem; margin-bottom: 4px; }
     .tarot-upload { position: absolute; right: 5px; bottom: 5px; cursor: pointer; font-family: var(--font-heading); font-size: 0.68rem; background: rgba(15,8,22,0.85); color: #e8c98a; border: 1px solid #c9a24f; border-radius: 10px; padding: 2px 9px; }
     .tarot-upload:hover { background: #3a1218; }
-    .tarot-card textarea, .tarot-card input[type=text], .tarot-card select { width: 100%; box-sizing: border-box; background: rgba(255,250,235,0.55) !important; color: #2b1a0c !important; border: 1px solid rgba(110,76,35,0.5) !important; border-radius: 3px; font-family: var(--font-body, 'Crimson Text', serif); font-size: 0.95rem; padding: 4px 6px; }
-    .tarot-card textarea { min-height: 78px; resize: vertical; line-height: 1.3; }
-    .tarot-card .t-lbl { font-family: var(--font-heading); font-size: 0.64rem; letter-spacing: 1px; text-transform: uppercase; color: #6e4c23; margin: 0 0 -3px 2px; }
-    .tarot-card .t-ans { font-style: italic; font-weight: 600; font-size: 0.9rem; }
+    .tarot-card textarea, .tarot-card input[type=text], .tarot-card select { width: 100%; box-sizing: border-box; background: rgba(255,250,235,0.55) !important; color: #2b1a0c !important; border: 1px solid rgba(110,76,35,0.5) !important; border-radius: 3px; font-family: var(--font-body, 'Crimson Text', serif); font-size: 0.82rem; padding: 3px 4px; }
+    .tarot-card textarea { min-height: 55px; resize: vertical; line-height: 1.3; }
+    .tarot-card .t-lbl { font-family: var(--font-heading); font-size: 0.56rem; letter-spacing: 1px; text-transform: uppercase; color: #6e4c23; margin: 0 0 -3px 2px; }
+    .tarot-card .t-ans { font-style: italic; font-weight: 600; font-size: 0.8rem; }
     .tarot-card .t-row { display: flex; gap: 5px; align-items: center; }
-    .tarot-card .t-row select { font-size: 0.78rem; padding: 2px 4px; }
-    .tarot-del { background: #7a1c1c; color: #fff; border: 1px solid #b5454b; border-radius: 4px; font-size: 0.72rem; cursor: pointer; padding: 3px 7px; font-family: var(--font-heading); }
+    .tarot-card .t-row select { font-size: 0.7rem; padding: 1px 3px; min-width: 0; }
+    .tarot-del { background: #7a1c1c; color: #fff; border: 1px solid #b5454b; border-radius: 4px; font-size: 0.62rem; cursor: pointer; padding: 2px 5px; font-family: var(--font-heading); }
     .tarot-empty { text-align: center; color: var(--text-muted); font-style: italic; padding: 30px 10px; }
+
+    /* Drag to rearrange */
+    .drag-handle { cursor: grab; touch-action: none; user-select: none; color: var(--text-dim); font-size: 1.1rem; padding: 2px 6px; flex: none; }
+    .drag-handle:hover { color: var(--gold-bright); }
+    .sort-dragging { opacity: 0.45; }
+    [data-sort="era"].sort-before, [data-sort="year"].sort-before { box-shadow: 0 -4px 0 var(--gold-bright); }
+    [data-sort="era"].sort-after, [data-sort="year"].sort-after { box-shadow: 0 4px 0 var(--gold-bright); }
+    [data-sort="loc"].sort-before { box-shadow: -5px 0 0 var(--gold-bright); }
+    [data-sort="loc"].sort-after { box-shadow: 5px 0 0 var(--gold-bright); }
+    .sort-into { outline: 1px dashed var(--gold-bright); outline-offset: 4px; }
+
+    /* Quiet options button on eras and years */
+    .hist-menu { position: relative; flex: none; margin-left: auto; }
+    .hist-menu-btn { background: transparent; border: none; color: var(--text-dim); opacity: 0.6; cursor: pointer; font-size: 1rem; line-height: 1; padding: 3px 7px; border-radius: 4px; }
+    .hist-menu-btn:hover, .hist-menu-btn:focus-visible { opacity: 1; background: rgba(255,255,255,0.05); }
+    .hist-menu-pop { position: absolute; right: 0; top: 100%; z-index: 30; background: #1b1621; border: 1px solid var(--border-dim); border-radius: 6px; padding: 3px; box-shadow: var(--shadow-deep); }
+    .hist-menu-pop[hidden] { display: none; }
+    .hist-menu-pop button { display: block; white-space: nowrap; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-family: var(--font-heading); font-size: 0.82rem; padding: 6px 12px; border-radius: 4px; }
+    .hist-menu-pop button:hover, .hist-menu-pop button:focus-visible { background: rgba(255,255,255,0.07); color: var(--text-main); }
+
+    /* Red-marked text */
+    mark { background: transparent; color: #ff5a5f; }
 
   </style>
 </head>
@@ -3957,7 +3985,7 @@ let uiState = {
   activeSub: 'character', // 'character' | 'biography' | 'inventory' | 'levelup' | 'sidepick'
   journalFilter: 'All',
   journalTab: 'quests',   // 'quests' | 'tarot'
-  tarotGroup: false,
+  tarotGroup: true,
   selectedCharacterId: null,
   editingCharacterId: null,
   renamingCharId: null,
@@ -3967,7 +3995,6 @@ let uiState = {
   showAddCharacterForm: false,
   draggedCharacterId: null,
   historyEraFilter: 'All',
-  historySearch: '',
   spellSearch: '',
   spellClassFilter: 'All',
   spellLevelFilter: 'All',
@@ -6552,7 +6579,63 @@ function renderPlayerSidePick(pKey) {
    ============================================================================ */
 
 /* --- PAGE: AGED TRAVEL JOURNAL --- */
+const RED_TEXT = '#ff5a5f';
+
+/* History of the Valley: Ctrl+R marks red, Ctrl+W (or Alt+W) returns to the default colour */
+function handleHistoryColorKey(event) {
+  if (uiState.activePrimary !== 'history' || event.shiftKey) return false;
+  const ctrl = event.ctrlKey && !event.altKey;
+  const cmd = event.metaKey && !event.altKey;
+  const altOnly = event.altKey && !event.ctrlKey && !event.metaKey;
+  const red = event.code === 'KeyR' && (ctrl || cmd);
+  const plain = event.code === 'KeyW' && (ctrl || altOnly);
+  if (!red && !plain) return false;
+  event.preventDefault();
+  let color = RED_TEXT;
+  if (plain) {
+    const rgb = getComputedStyle(event.currentTarget).color.match(/\d+/g).slice(0, 3);
+    color = '#' + rgb.map(n => Number(n).toString(16).padStart(2, '0')).join('');
+  }
+  document.execCommand('styleWithCSS', false, false);
+  document.execCommand('foreColor', false, color);
+  return true;
+}
+
+/* Safety net: Windows/Linux browsers reserve Ctrl+W, so ask before closing while editing history */
+window.addEventListener('beforeunload', (e) => {
+  const el = document.activeElement;
+  if (uiState.activePrimary === 'history' && el && el.classList.contains('rich-input')) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+/* Store any red colouring as <mark>; every other colour falls back to the default */
+function normalizeRedText(root) {
+  const colorOf = (node) => {
+    for (let el = node.parentElement; el && el !== root; el = el.parentElement) {
+      const c = el.style.color || el.getAttribute('color');
+      if (c) return c.replace(/\s/g, '').toLowerCase();
+      if (el.tagName === 'MARK') return RED_TEXT;
+    }
+    return '';
+  };
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const red = [];
+  while (walker.nextNode()) {
+    const c = colorOf(walker.currentNode);
+    if (c === RED_TEXT || c === 'rgb(255,90,95)') red.push(walker.currentNode);
+  }
+  root.querySelectorAll('mark, font, span[style*="color"]').forEach(el => el.replaceWith(...el.childNodes));
+  red.forEach(t => {
+    const m = document.createElement('mark');
+    t.replaceWith(m);
+    m.appendChild(t);
+  });
+}
+
 function handleJournalRichKey(event) {
+  if (handleHistoryColorKey(event)) return;
   const mod = (event.ctrlKey || event.metaKey) && !event.altKey;
   if (mod) {
     const key = event.key.toLowerCase();
@@ -6634,7 +6717,7 @@ document.addEventListener('paste', (e) => {
 
 function richHtml(v) {
   const str = String(v ?? '');
-  if (/<\/?(b|i|strong|em|br|div|p|ul|ol|li)\b/i.test(str)) return sanitizeJournalHtml(str);
+  if (/<\/?(b|i|strong|em|br|div|p|ul|ol|li|mark)\b/i.test(str)) return sanitizeJournalHtml(str);
   return escapeHtml(str).replace(/\r?\n/g, '<br>');
 }
 
@@ -6669,7 +6752,8 @@ function richCommit(el, fn) {
 function sanitizeJournalHtml(html) {
   const temp = document.createElement('div');
   temp.innerHTML = html || '';
-  const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'BR', 'DIV', 'P', 'UL', 'OL', 'LI']);
+  normalizeRedText(temp);
+  const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'BR', 'DIV', 'P', 'UL', 'OL', 'LI', 'MARK']);
   const walk = (node) => {
     for (const child of Array.from(node.childNodes)) {
       if (child.nodeType === Node.ELEMENT_NODE) {
@@ -6959,6 +7043,16 @@ function deleteMapTab(event, id) {
   selectMapTab('main');
 }
 
+/* Width / height of each map picture, remembered so redraws don't flicker */
+const mapRatios = new Map();
+
+function fitMapWindow(img) {
+  if (!img.naturalWidth || !img.naturalHeight) return;
+  const ratio = img.naturalWidth / img.naturalHeight;
+  mapRatios.set(img.getAttribute('src'), ratio);
+  img.closest('.map-viewport')?.style.setProperty('--map-ar', ratio);
+}
+
 function renderMapPage() {
   const activeMap = getActiveMapData();
   const pins = activeMap.pins || [];
@@ -6971,7 +7065,7 @@ function renderMapPage() {
           <label class="btn btn-sm" style="cursor:pointer;">
             Upload High-Res Map
             <input type="file" accept="image/*" style="display:none;"
-                   onchange="handleImageUpload(event, 4000, (url) => { getActiveMapData().image = url; saveActiveMap('image'); renderAll(); })" />
+                   onchange="handleImageUpload(event, 4000, (url) => { getActiveMapData().image = url; saveActiveMap('image'); resetMapView(); })" />
           </label>
           <button class="btn btn-sm btn-crimson" onclick="addMapPin()">+ Drop Red Pin</button>
           <div style="display:inline-flex;align-items:center;gap:4px;">
@@ -6999,13 +7093,14 @@ function renderMapPage() {
       ` : ''}
 
       <div class="map-viewport" id="map-viewport"
+           style="--map-ar: ${mapRatios.get(activeMap.image) || 1.6};"
            onwheel="handleMapWheel(event)"
            onmousedown="startMapPan(event)">
         <div class="map-canvas-layer" id="map-canvas-layer"
              style="transform: translate(${uiState.mapPanX}px, ${uiState.mapPanY}px) scale(${uiState.mapZoom});">
           ${activeMap.image
-            ? `<img class="map-img" id="map-img-el" src="${activeMap.image}" alt="Campaign Map" />`
-            : `<div style="width:1200px;height:750px;background:radial-gradient(circle,#261e30,#110d17);display:flex;align-items:center;justify-content:center;color:var(--gold-mid);font-family:var(--font-heading);font-size:1.2rem;border:1px dashed var(--border-gold);">
+            ? `<img class="map-img" id="map-img-el" src="${activeMap.image}" alt="Campaign Map" onload="fitMapWindow(this)" />`
+            : `<div style="width:100%;aspect-ratio:1.6;box-sizing:border-box;text-align:center;background:radial-gradient(circle,#261e30,#110d17);display:flex;align-items:center;justify-content:center;color:var(--gold-mid);font-family:var(--font-heading);font-size:1.2rem;border:1px dashed var(--border-gold);">
                  Upload a High-Resolution Map File Above (or Drop Pins Here)
                </div>`
           }
@@ -7368,7 +7463,6 @@ function renderHistoryPage() {
   state.history = normalizeHistory(state.history);
   const eras = state.history;
   const pageTitle = state.meta.historyTitle || state.meta.labels.history || 'History of the Valley';
-  const q = (uiState.historySearch || '').toLowerCase();
 
   const visibleEras = eras.filter(era => uiState.historyEraFilter === 'All' || era.id === uiState.historyEraFilter);
 
@@ -7382,9 +7476,6 @@ function renderHistoryPage() {
                onchange="updateHistoryPageTitle(this.value)" />
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <input type="text" style="width:210px;" placeholder="Search eras, years, events..."
-                 value="${escapeHtml(uiState.historySearch)}"
-                 oninput="uiState.historySearch=this.value; renderAll();" />
           <select style="width:auto;" onchange="uiState.historyEraFilter=this.value; renderAll();">
             <option value="All">All Eras (${eras.length})</option>
             ${eras.map(e => `<option value="${e.id}" ${uiState.historyEraFilter === e.id ? 'selected' : ''}>${escapeHtml(e.name)}</option>`).join('')}
@@ -7417,17 +7508,7 @@ function renderHistoryPage() {
       const eraIdx = eras.findIndex(e => e.id === era.id);
 
       const yearsHtml = (era.years || []).map((yr, yrIdx) => {
-        const matchingEvents = (yr.events || []).filter(ev => {
-          if (!q) return true;
-          return (ev.title || '').toLowerCase().includes(q)
-              || (ev.tag || '').toLowerCase().includes(q)
-              || stripHtmlTags(ev.desc).toLowerCase().includes(q)
-              || (yr.label || '').toLowerCase().includes(q)
-              || (era.name || '').toLowerCase().includes(q);
-        });
-        if (q && matchingEvents.length === 0 && !(yr.label || '').toLowerCase().includes(q)) return '';
-
-        const eventsHtml = matchingEvents.map((ev) => {
+        const eventsHtml = (yr.events || []).map((ev) => {
           const evIdx = yr.events.findIndex(item => item.id === ev.id);
           return `
             <div class="timeline-event-card">
@@ -7437,21 +7518,18 @@ function renderHistoryPage() {
         }).join('');
 
         return `
-          <div class="year-group">
+          <div class="year-group" data-sort="year" data-id="${yr.id}">
             <div class="year-node"></div>
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;">
+                <span class="drag-handle" title="Drag to move year" onpointerdown="startSort(event, 'year', '${yr.id}')">⠿</span>
                 <input type="text" class="year-inline-title"
                        value="${escapeHtml(yr.label)}"
                        placeholder="Year Name / Number..."
                        title="Click to edit year"
                        onchange="updateHistoryYear(${eraIdx}, ${yrIdx}, 'label', this.value)" />
               </div>
-              <div style="display:inline-flex;gap:4px;">
-                <button class="btn btn-sm" title="Move Year Earlier" onclick="moveHistoryYear(${eraIdx}, ${yrIdx}, -1)">↑ Year</button>
-                <button class="btn btn-sm" title="Move Year Later" onclick="moveHistoryYear(${eraIdx}, ${yrIdx}, 1)">↓ Year</button>
-                <button class="btn btn-sm btn-crimson" title="Delete Year & Its Events" onclick="deleteHistoryYear(${eraIdx}, ${yrIdx})">Delete Year</button>
-              </div>
+              ${historyMenu('Delete year', `deleteHistoryYear(${eraIdx}, ${yrIdx})`)}
             </div>
 
             ${eventsHtml}
@@ -7461,9 +7539,10 @@ function renderHistoryPage() {
       }).join('');
 
       return `
-        <section class="era-section">
+        <section class="era-section" data-sort="era" data-id="${era.id}">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:260px;">
+              <span class="drag-handle" title="Drag to move era" onpointerdown="startSort(event, 'era', '${era.id}')">⠿</span>
               <input type="text" class="era-inline-title"
                      value="${escapeHtml(era.name)}"
                      title="Click to rename Era"
@@ -7474,14 +7553,10 @@ function renderHistoryPage() {
                      title="Click to edit Era span"
                      onchange="updateHistoryEra(${eraIdx}, 'span', this.value)" />
             </div>
-            <div style="display:inline-flex;gap:5px;">
-              <button class="btn btn-sm" title="Move Era Up" onclick="moveHistoryEra(${eraIdx}, -1)">↑ Era</button>
-              <button class="btn btn-sm" title="Move Era Down" onclick="moveHistoryEra(${eraIdx}, 1)">↓ Era</button>
-              <button class="btn btn-sm btn-crimson" onclick="deleteHistoryEra(${eraIdx})">Delete Era</button>
-            </div>
+            ${historyMenu('Delete era', `deleteHistoryEra(${eraIdx})`)}
           </div>
 
-          <div class="timeline-track">
+          <div class="timeline-track" data-era-drop="${era.id}">
             ${yearsHtml || '<p style="color:var(--text-dim);font-style:italic;margin:4px 0 12px 0;">No years added to this Era yet.</p>'}
 
             <!-- Add Year to This Era (hidden until the button is pressed) -->
@@ -7540,15 +7615,6 @@ function updateHistoryEra(eraIdx, field, val) {
   renderAll();
 }
 
-function moveHistoryEra(eraIdx, dir) {
-  const target = eraIdx + dir;
-  if (target < 0 || target >= state.history.length) return;
-  const [moved] = state.history.splice(eraIdx, 1);
-  state.history.splice(target, 0, moved);
-  saveState('history', state.history);
-  renderAll();
-}
-
 function deleteHistoryEra(eraIdx) {
   if (!confirm('Delete this entire Era and all its Years and Events?')) return;
   state.history.splice(eraIdx, 1);
@@ -7581,20 +7647,91 @@ function updateHistoryYear(eraIdx, yrIdx, field, val) {
   renderAll();
 }
 
-function moveHistoryYear(eraIdx, yrIdx, dir) {
-  const list = state.history[eraIdx]?.years;
-  const target = yrIdx + dir;
-  if (!list || target < 0 || target >= list.length) return;
-  const [moved] = list.splice(yrIdx, 1);
-  list.splice(target, 0, moved);
-  saveState('history', state.history);
-  renderAll();
-}
-
 function deleteHistoryYear(eraIdx, yrIdx) {
   if (!confirm('Delete this Year and its event?')) return;
   state.history[eraIdx].years.splice(yrIdx, 1);
   saveState('history', state.history);
+  renderAll();
+}
+
+function historyMenu(label, action) {
+  return `<span class="hist-menu">
+    <button type="button" class="hist-menu-btn" aria-label="Options" title="Options" onclick="toggleHistoryMenu(this)">⋯</button>
+    <span class="hist-menu-pop" hidden><button type="button" onclick="${action}">${label}</button></span>
+  </span>`;
+}
+
+function toggleHistoryMenu(btn) {
+  const pop = btn.nextElementSibling;
+  const open = pop.hidden;
+  closeHistoryMenus();
+  pop.hidden = !open;
+}
+
+function closeHistoryMenus() {
+  document.querySelectorAll('.hist-menu-pop').forEach(p => { p.hidden = true; });
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('.hist-menu')) closeHistoryMenus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHistoryMenus(); });
+
+/* Drag to rearrange (mouse and touch). type: 'loc' | 'era' | 'year' */
+function startSort(e, type, id) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  let x = e.clientX, y = e.clientY, target = null;
+  const clear = () => document.querySelectorAll('.sort-before, .sort-after, .sort-into, .sort-dragging')
+    .forEach(el => el.classList.remove('sort-before', 'sort-after', 'sort-into', 'sort-dragging'));
+  const mark = () => {
+    clear();
+    target = null;
+    document.querySelector(`[data-sort="${type}"][data-id="${id}"]`)?.classList.add('sort-dragging');
+    const hit = document.elementFromPoint(x, y);
+    const item = hit?.closest(`[data-sort="${type}"]`);
+    if (item) {
+      if (item.dataset.id === id) return;
+      const r = item.getBoundingClientRect();
+      const after = type === 'loc' ? x > r.left + r.width / 2 : y > r.top + r.height / 2;
+      target = { id: item.dataset.id, after };
+      item.classList.add(after ? 'sort-after' : 'sort-before');
+    } else if (type === 'year') {
+      const track = hit?.closest('[data-era-drop]');
+      if (track) { target = { eraId: track.dataset.eraDrop }; track.classList.add('sort-into'); }
+    }
+  };
+  const move = (ev) => { x = ev.clientX; y = ev.clientY; mark(); };
+  const scroller = setInterval(() => {
+    const step = y < 90 ? -12 : (y > window.innerHeight - 70 ? 12 : 0);
+    if (step) { window.scrollBy({ top: step, behavior: 'instant' }); mark(); }
+  }, 16);
+  const end = (ev) => {
+    clearInterval(scroller);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    clear();
+    if (ev.type === 'pointerup' && target) applySort(type, id, target);
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  mark();
+}
+
+function applySort(type, id, target) {
+  const lists = type === 'loc' ? [state.locations]
+    : type === 'era' ? [state.history]
+    : state.history.map(era => era.years);
+  const from = lists.find(l => l.some(i => i.id === id));
+  const to = target.id
+    ? lists.find(l => l.some(i => i.id === target.id))
+    : state.history.find(era => era.id === target.eraId)?.years;
+  if (!from || !to) return;
+  const [moved] = from.splice(from.findIndex(i => i.id === id), 1);
+  const at = target.id ? to.findIndex(i => i.id === target.id) + (target.after ? 1 : 0) : to.length;
+  to.splice(at, 0, moved);
+  if (type === 'loc') saveState('locations', state.locations);
+  else saveState('history', state.history);
   renderAll();
 }
 
@@ -7612,7 +7749,6 @@ function updateHistoryEvent(eraIdx, yrIdx, evIdx, field, val) {
   if (!ev) return;
   ev[field] = val;
   saveState('history', state.history);
-  renderAll();
 }
 
 /* --- PAGE: LOCATIONS (2 PER ROW: PICTURE + DESCRIPTION) --- */
@@ -7666,8 +7802,9 @@ function renderLocationsPage() {
     ` : `
       <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px;">
         ${locs.map((l, i) => `
-          <section class="panel" style="display:flex;flex-direction:column;gap:10px;">
+          <section class="panel" data-sort="loc" data-id="${l.id}" style="display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;align-items:center;gap:8px;">
+              <span class="drag-handle" title="Drag to rearrange" onpointerdown="startSort(event, 'loc', '${l.id}')">⠿</span>
               <input type="text" class="era-inline-title" style="flex:1;min-width:0;"
                      value="${escapeHtml(l.name)}" placeholder="Location name..."
                      title="Click to rename"
@@ -9004,8 +9141,9 @@ function renderTarotPage() {
         <div class="tarot-cats">
           ${T.categories.map(k => `
             <span class="tarot-cat">
-              <input type="text" value="${escapeHtml(k.name)}" title="Rename category"
-                     onchange="renameTarotCategory('${k.id}', this.value)" />
+              <span class="tarot-field tarot-cat-name" contenteditable="plaintext-only" title="Rename category"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                    onblur="renameTarotCategory('${k.id}', this.textContent)">${escapeHtml(k.name)}</span>
               <button title="Delete category (cards are kept)" onclick="deleteTarotCategory('${k.id}')">✕</button>
             </span>`).join('')}
         </div>` : ''}
@@ -9048,7 +9186,9 @@ function addTarotCategory() {
 function renameTarotCategory(id, val) {
   const k = state.tarot.categories.find(x => x.id === id);
   if (!k) return;
-  k.name = val.trim() || 'Untitled';
+  const name = val.replace(/\s+/g, ' ').trim() || 'Untitled';
+  if (name === k.name) return;
+  k.name = name;
   saveTarot();
   renderAll();
 }
