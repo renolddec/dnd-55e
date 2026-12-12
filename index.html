@@ -1195,6 +1195,12 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.85);
       margin: 0 auto;
     }
+    .pin-green .pin-head { background: radial-gradient(circle at 30% 30%, #55d66b, #10702a); }
+    .pin-blue .pin-head { background: radial-gradient(circle at 30% 30%, #5aa9ff, #0d3f99); }
+    .pin-white .pin-head { background: radial-gradient(circle at 30% 30%, #ffffff, #c9c9d1); border-color: #2a2630; }
+    .pin-swatches { display: inline-flex; gap: 5px; align-items: center; }
+    .pin-swatch { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,0.8); }
+    .pin-swatch.active { border-color: var(--gold-bright); transform: scale(1.18); }
     .pin-label {
       margin-top: 4px;
       background: rgba(15, 11, 19, 0.9);
@@ -4003,6 +4009,7 @@ let uiState = {
   mapZoom: 1,
   mapPanX: 0,
   mapPanY: 0,
+  mapPinColor: 'red',   // colour for newly dropped pins
   draggingPinId: null,
   selectedPinId: null,
   editingItemId: null,
@@ -7053,6 +7060,29 @@ function fitMapWindow(img) {
   img.closest('.map-viewport')?.style.setProperty('--map-ar', ratio);
 }
 
+const PIN_COLORS = { red: '#d1202b', green: '#23a043', blue: '#2670d9', white: '#f2f2f5' };
+
+function pinColor(pin) {
+  return Object.hasOwn(PIN_COLORS, pin?.color) ? pin.color : 'red';
+}
+
+function pinSwatches(current, action) {
+  return `<span class="pin-swatches">${Object.entries(PIN_COLORS).map(([name, hex]) => `
+    <button type="button" class="pin-swatch ${name === current ? 'active' : ''}" style="background:${hex};"
+            title="${name} pin" aria-label="${name} pin" aria-pressed="${name === current}"
+            onclick="${action}('${name}')"></button>`).join('')}</span>`;
+}
+
+function chooseNewPinColor(color) {
+  uiState.mapPinColor = color;
+  renderAll();
+}
+
+function recolorSelectedPin(color) {
+  updatePinField(uiState.selectedPinId, 'color', color);
+  renderAll();
+}
+
 function renderMapPage() {
   const activeMap = getActiveMapData();
   const pins = activeMap.pins || [];
@@ -7067,7 +7097,8 @@ function renderMapPage() {
             <input type="file" accept="image/*" style="display:none;"
                    onchange="handleImageUpload(event, 4000, (url) => { getActiveMapData().image = url; saveActiveMap('image'); resetMapView(); })" />
           </label>
-          <button class="btn btn-sm btn-crimson" onclick="addMapPin()">+ Drop Red Pin</button>
+          ${pinSwatches(uiState.mapPinColor, 'chooseNewPinColor')}
+          <button class="btn btn-sm btn-crimson" onclick="addMapPin()">+ Drop Pin</button>
           <div style="display:inline-flex;align-items:center;gap:4px;">
             <span style="font-size:0.75rem;color:var(--text-muted);">Zoom:</span>
             ${renderStepper(`${Math.round(uiState.mapZoom * 100)}%`,
@@ -7087,6 +7118,7 @@ function renderMapPage() {
           <input type="text" style="flex:1;min-width:240px;" value="${escapeHtml(selectedPin.desc)}"
                  placeholder="Location lore & notes..."
                  onchange="updatePinField('${selectedPin.id}', 'desc', this.value)" />
+          ${pinSwatches(pinColor(selectedPin), 'recolorSelectedPin')}
           <button class="btn btn-sm btn-crimson" onclick="deleteMapPin('${selectedPin.id}')">Remove Pin</button>
           <button class="btn btn-sm" onclick="uiState.selectedPinId=null; renderAll();">Done</button>
         </div>
@@ -7106,7 +7138,7 @@ function renderMapPage() {
           }
 
           ${pins.map(pin => `
-            <div class="map-pin"
+            <div class="map-pin pin-${pinColor(pin)}"
                  style="left:${pin.x}%; top:${pin.y}%;"
                  onmousedown="startPinDrag(event, '${pin.id}')"
                  onclick="selectPin(event, '${pin.id}')"
@@ -7200,6 +7232,7 @@ function addMapPin() {
     x: 50,
     y: 50,
     title: 'New Landmark',
+    color: uiState.mapPinColor,
     desc: ''
   };
   getActiveMapData().pins.push(newPin);
